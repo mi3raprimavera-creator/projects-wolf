@@ -53,7 +53,8 @@ def calcular_valor_esperado(partido_analizado, bankroll=100000):
 
     for resultado in ("local", "empate", "visitante"):
         prob = probs.get(resultado)
-        cuota = mejores.get(resultado)
+        mejor = mejores.get(resultado)
+        cuota = mejor.get("valor") if isinstance(mejor, dict) else mejor
         if not prob or not cuota or cuota <= 1:
             continue
         ev = round((cuota * prob / 100 - 1) * 100, 2)

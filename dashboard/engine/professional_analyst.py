@@ -88,9 +88,15 @@ def _analisis_reglas(partido, modelo_goles, value_bets, surebets):
     prob_visit = probs.get("visitante") or 0
 
     if prob_local > prob_visit + 5:
-        favorito, prob_fav, cuota_fav = local, prob_local, mejores.get("local")
+        favorito, prob_fav = local, prob_local
+        cuota_fav = ((mejores.get("local") or {}).get("valor") 
+                      if isinstance(mejores.get("local"), dict) 
+                      else mejores.get("local"))
     elif prob_visit > prob_local + 5:
-        favorito, prob_fav, cuota_fav = visitante, prob_visit, mejores.get("visitante")
+        favorito, prob_fav = visitante, prob_visit
+        cuota_fav = ((mejores.get("visitante") or {}).get("valor")
+                      if isinstance(mejores.get("visitante"), dict)
+                      else mejores.get("visitante"))
     else:
         favorito, prob_fav, cuota_fav = None, max(prob_local, prob_visit), None
 

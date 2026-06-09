@@ -2,7 +2,7 @@ import sqlite3
 import json
 from datetime import datetime
 
-DB_PATH = "/root/flifli/dashboard/data/dashboard.db"
+DB_PATH = "/home/administrator/projects/flifli/dashboard/data/dashboard.db"
 
 
 def _conn():

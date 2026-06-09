@@ -36,13 +36,10 @@ def _cache_set(liga: str, data: list):
 
 
 LIGAS_POR_DEPORTE = {
-    "soccer": [
-        "soccer_chile_campeonato", "soccer_spain_la_liga", "soccer_epl",
-        "soccer_italy_serie_a", "soccer_uefa_champs_league", "soccer_germany_bundesliga",
-        "soccer_france_ligue_one", "soccer_portugal_primeira_liga", "soccer_argentina_primera"
-    ],
+    "mundial": ["soccer_fifa_world_cup"],
+    "soccer": ["soccer_fifa_world_cup"],
     "tennis": ["tennis_atp_paris", "tennis_atp_rome", "tennis_atp_madrid", "tennis_wta"],
-    "basketball": ["basketball_nba", "basketball_euroleague", "basketball_ncaab"],
+    "basketball": ["basketball_nba", "basketball_euroleague"],
 }
 
 
@@ -70,7 +67,7 @@ def buscar_partidos(equipos, deporte="soccer"):
             url = f"{API_BASE}/sports/{liga}/odds"
             params = {
                 "apiKey": api_key,
-                "regions": "eu,us,au",
+                "regions": "eu",
                 "markets": "h2h,totals",
                 "oddsFormat": "decimal",
                 "dateFormat": "iso",
@@ -183,9 +180,9 @@ def analizar_partido(partido):
     if todas_cuotas_visitante:
         resultado["cuotas_promedio"]["visitante"] = round(sum(todas_cuotas_visitante) / len(todas_cuotas_visitante), 2)
 
-    resultado["mejor_cuota"]["local"] = mejor_local["valor"] or None
-    resultado["mejor_cuota"]["empate"] = mejor_empate["valor"] or None
-    resultado["mejor_cuota"]["visitante"] = mejor_visitante["valor"] or None
+    resultado["mejor_cuota"]["local"] = {"valor": mejor_local["valor"] or None, "casa": mejor_local["casa"]}
+    resultado["mejor_cuota"]["empate"] = {"valor": mejor_empate["valor"] or None, "casa": mejor_empate["casa"]}
+    resultado["mejor_cuota"]["visitante"] = {"valor": mejor_visitante["valor"] or None, "casa": mejor_visitante["casa"]}
 
     campos_no_vig = []
     probs_cuotas = []
@@ -199,11 +196,11 @@ def analizar_partido(partido):
         for campo, prob in zip(campos_no_vig, probs):
             resultado["probabilidades_no_vig"][campo] = round(prob, 1)
 
-    cuotas_arb = [v for v in [
-        resultado["mejor_cuota"]["local"] or 0,
-        resultado["mejor_cuota"]["empate"] or 0,
-        resultado["mejor_cuota"]["visitante"] or 0,
-    ] if v > 0]
+    cuotas_arb = [v["valor"] for v in [
+        resultado["mejor_cuota"]["local"],
+        resultado["mejor_cuota"]["empate"],
+        resultado["mejor_cuota"]["visitante"],
+    ] if v.get("valor")]
     if len(cuotas_arb) >= 2:
         resultado["surebet_margen"] = round(sum(1 / c for c in cuotas_arb), 4)
 
