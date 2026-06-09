@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hermes Betting Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+/* ══════════════════════════════════════════════════════
+   HERMES — CYBERPUNK DARK THEME
+   ══════════════════════════════════════════════════════ */
+:root {
+  /* ── Fondos ── */
+  --bg0: #02020c;
+  --bg1: #07071a;
+  --bg2: #0c0c24;
+  --bg3: #12122e;
+  --bg4: #1a1a3e;
+  /* ── Bordes ── */
+  --border: #1e2050;
+  --border-bright: #2e3070;
+  /* ── Texto — todos legibles ── */
+  --text1: #f0f4ff;      /* blanco azulado — títulos */
+  --text2: #c8d4f0;      /* gris azul claro — texto secundario */
+  --text3: #8898c8;      /* gris medio — siempre visible */
+  /* ── Neon ── */
+  --cyan: #00e5ff;
+  --cyan-glow: rgba(0,229,255,.18);
+  --magenta: #ff2d78;
+  --magenta-glow: rgba(255,45,120,.15);
+  --purple: #a855f7;
+  --purple-glow: rgba(168,85,247,.15);
+  /* ── Semántico ── */
+  --accent: #a855f7;
+  --accent2: #00e5ff;
+  --green: #00ff87;
+  --green-glow: rgba(0,255,135,.15);
+  --yellow: #ffe000;
+  --yellow-glow: rgba(255,224,0,.12);
+  --red: #ff3b55;
+  --red-glow: rgba(255,59,85,.12);
+  --gold: #ffd700;
+}
+
+/* ── RESET + BASE ── */
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  font-family:'Rajdhani',system-ui,sans-serif;
+  background:
+    radial-gradient(ellipse at 15% 50%, rgba(0,100,255,.05) 0%, transparent 55%),
+    radial-gradient(ellipse at 85% 20%, rgba(168,85,247,.05) 0%, transparent 55%),
+    repeating-linear-gradient(0deg,transparent,transparent 59px,rgba(0,229,255,.025) 59px,rgba(0,229,255,.025) 60px),
+    repeating-linear-gradient(90deg,transparent,transparent 59px,rgba(0,229,255,.025) 59px,rgba(0,229,255,.025) 60px),
+    var(--bg0);
+  color:var(--text1);height:100vh;display:flex;flex-direction:column;overflow:hidden;font-size:14px;
+}
+.mono{font-family:'JetBrains Mono',monospace}
+
+/* ── HEADER ── */
+.header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 20px;height:54px;
+  background:linear-gradient(90deg,rgba(7,7,26,.98),rgba(12,12,36,.98));
+  border-bottom:1px solid var(--border-bright);
+  box-shadow:0 1px 20px rgba(0,229,255,.08);
+  flex-shrink:0;z-index:10;position:relative;
+}
+.header::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--cyan),var(--purple),transparent);opacity:.5}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-icon{
+  width:30px;height:30px;
+  background:linear-gradient(135deg,var(--purple),var(--cyan));
+  border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:16px;
+  box-shadow:0 0 12px rgba(0,229,255,.4);
+}
+.logo-text{
+  font-family:'Rajdhani',sans-serif;font-size:16px;font-weight:700;letter-spacing:1px;
+  background:linear-gradient(90deg,var(--cyan),var(--purple));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.header-nav{display:flex;gap:4px}
+.nav-btn{
+  padding:6px 16px;border-radius:5px;border:1px solid transparent;
+  background:transparent;color:var(--text2);font-family:'Rajdhani',sans-serif;
+  font-size:13px;font-weight:600;letter-spacing:.5px;cursor:pointer;transition:all .2s;
+}
+.nav-btn:hover{background:var(--bg3);color:var(--text1);border-color:var(--border-bright)}
+.nav-btn.active{
+  background:linear-gradient(135deg,rgba(168,85,247,.15),rgba(0,229,255,.1));
+  color:var(--cyan);border:1px solid rgba(0,229,255,.4);
+  text-shadow:0 0 8px rgba(0,229,255,.5);
+}
+.header-right{display:flex;align-items:center;gap:14px}
+.accuracy-badge{
+  background:rgba(0,255,135,.08);border:1px solid rgba(0,255,135,.3);
+  border-radius:20px;padding:4px 12px;font-size:12px;font-weight:600;
+  display:flex;align-items:center;gap:6px;color:var(--text2);
+}
+.accuracy-val{font-family:'JetBrains Mono',monospace;font-weight:700;color:var(--green);text-shadow:0 0 8px var(--green-glow)}
+.status-dot{
+  width:8px;height:8px;border-radius:50%;background:var(--green);
+  box-shadow:0 0 8px var(--green),0 0 16px rgba(0,255,135,.4);
+  animation:blink 2s ease-in-out infinite;
+}
+.status-dot.offline{background:var(--red);box-shadow:0 0 8px var(--red);animation:none}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.6}}
+.status-label{font-size:12px;color:var(--text3);font-weight:500}
+
+/* ── LAYOUT ── */
+.main{display:flex;flex:1;overflow:hidden}
+.sidebar{
+  width:240px;
+  background:linear-gradient(180deg,var(--bg1),var(--bg0));
+  border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;
+}
+.sidebar-section{padding:14px 12px 8px;border-bottom:1px solid var(--border)}
+.sidebar-label{
+  font-size:9px;text-transform:uppercase;letter-spacing:2px;
+  color:var(--cyan);font-weight:700;margin-bottom:8px;
+  text-shadow:0 0 8px rgba(0,229,255,.4);
+}
+.history-item{padding:8px 10px;border-radius:5px;cursor:pointer;transition:all .15s;margin-bottom:2px;border:1px solid transparent}
+.history-item:hover{background:var(--bg3);border-color:var(--border-bright)}
+.history-item .h-prompt{font-size:12px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500}
+.history-item .h-meta{font-size:10px;color:var(--text3);margin-top:2px;font-family:'JetBrains Mono',monospace}
+.sidebar-stats{padding:14px 12px;margin-top:auto;border-top:1px solid var(--border)}
+.mini-stat{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:13px}
+.mini-stat .label{color:var(--text3);font-weight:500}
+.mini-stat .value{font-family:'JetBrains Mono',monospace;font-weight:700;color:var(--text1)}
+.sidebar-scroll{flex:1;overflow-y:auto;padding:8px}
+
+/* ── CONTENT ── */
+.content{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.tab-content{flex:1;display:none;overflow-y:auto}
+.tab-content.active{display:flex;flex-direction:column}
+
+/* ── CHAT ── */
+.messages{flex:1;padding:20px 24px;overflow-y:auto}
+.message{max-width:840px;margin:0 auto 16px;animation:fadeUp .25s ease}
+.message.user{text-align:right}
+.bubble{padding:13px 17px;border-radius:10px;font-size:14px;line-height:1.6;font-weight:400}
+.message.user .bubble{
+  background:linear-gradient(135deg,rgba(168,85,247,.2),rgba(0,229,255,.1));
+  border:1px solid rgba(0,229,255,.3);display:inline-block;text-align:left;max-width:72%;
+  color:var(--text1);box-shadow:0 0 20px rgba(0,229,255,.08);
+}
+.message.assistant .bubble{
+  background:var(--bg2);border:1px solid var(--border-bright);
+  box-shadow:0 2px 20px rgba(0,0,0,.4);
+}
+.input-area{flex-shrink:0;padding:14px 24px;background:var(--bg1);border-top:1px solid var(--border-bright)}
+.input-wrap{
+  max-width:840px;margin:0 auto;display:flex;gap:8px;
+  background:var(--bg2);border:1px solid var(--border-bright);
+  border-radius:10px;padding:4px;transition:all .2s;
+}
+.input-wrap:focus-within{border-color:var(--cyan);box-shadow:0 0 16px rgba(0,229,255,.15)}
+.input-wrap input{flex:1;background:transparent;border:none;padding:10px 14px;color:var(--text1);font-family:'Rajdhani',sans-serif;font-size:15px;font-weight:500;outline:none}
+.input-wrap input::placeholder{color:var(--text3)}
+.input-wrap button{
+  background:linear-gradient(135deg,var(--purple),var(--cyan));
+  border:none;color:#fff;padding:8px 22px;border-radius:7px;
+  cursor:pointer;font-family:'Rajdhani',sans-serif;font-weight:700;font-size:13px;
+  letter-spacing:.5px;transition:all .2s;white-space:nowrap;
+  box-shadow:0 0 12px rgba(0,229,255,.2);
+}
+.input-wrap button:hover{box-shadow:0 0 20px rgba(0,229,255,.4);transform:translateY(-1px)}
+.input-wrap button:disabled{opacity:.4;cursor:not-allowed;transform:none}
+
+/* ── MATCH CARD ── */
+.result-card{
+  background:var(--bg2);border:1px solid var(--border-bright);
+  border-left:3px solid var(--cyan);border-radius:12px;margin-top:14px;overflow:hidden;
+  box-shadow:0 4px 24px rgba(0,0,0,.5),-4px 0 12px rgba(0,229,255,.06);
+  transition:box-shadow .2s;
+}
+.result-card:hover{box-shadow:0 4px 32px rgba(0,0,0,.6),-4px 0 20px rgba(0,229,255,.1)}
+.card-header{
+  padding:14px 18px;display:flex;align-items:flex-start;justify-content:space-between;
+  border-bottom:1px solid var(--border);
+  background:linear-gradient(90deg,rgba(0,229,255,.04),transparent);
+}
+.card-teams{font-size:18px;font-weight:700;color:var(--text1);letter-spacing:.3px}
+.card-meta{font-size:12px;color:var(--text3);margin-top:4px;font-weight:500;font-family:'JetBrains Mono',monospace}
+.signal-badge{
+  padding:5px 14px;border-radius:4px;font-size:11px;font-weight:700;
+  white-space:nowrap;flex-shrink:0;margin-left:10px;margin-top:2px;
+  letter-spacing:.5px;font-family:'JetBrains Mono',monospace;
+}
+.signal-APOSTAR{
+  background:rgba(0,255,135,.12);border:1px solid var(--green);color:var(--green);
+  box-shadow:0 0 12px rgba(0,255,135,.2),inset 0 0 8px rgba(0,255,135,.05);
+  text-shadow:0 0 8px rgba(0,255,135,.6);
+}
+.signal-CONSIDERAR{
+  background:rgba(255,224,0,.1);border:1px solid var(--yellow);color:var(--yellow);
+  box-shadow:0 0 12px rgba(255,224,0,.15);text-shadow:0 0 8px rgba(255,224,0,.5);
+}
+.signal-EVITAR{
+  background:rgba(255,59,85,.1);border:1px solid var(--red);color:var(--red);
+  box-shadow:0 0 12px rgba(255,59,85,.15);text-shadow:0 0 8px rgba(255,59,85,.5);
+}
+.card-body{padding:16px 18px}
+.section-hd{
+  font-size:9px;text-transform:uppercase;letter-spacing:2px;font-weight:700;
+  color:var(--cyan);margin:16px 0 10px;padding-bottom:6px;
+  border-bottom:1px solid rgba(0,229,255,.2);
+  text-shadow:0 0 8px rgba(0,229,255,.4);
+  display:flex;align-items:center;gap:6px;
+}
+.section-hd:first-child{margin-top:0}
+
+/* ── BARRAS DE PROBABILIDAD ── */
+.prob-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.prob-label{width:145px;font-size:13px;color:var(--text2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex-shrink:0;font-weight:600}
+.prob-bar-wrap{
+  flex:1;height:24px;background:var(--bg3);border-radius:4px;
+  overflow:hidden;border:1px solid var(--border);
+}
+.prob-bar{
+  height:100%;border-radius:3px;display:flex;align-items:center;
+  padding-left:8px;font-size:11px;font-weight:700;color:#fff;
+  font-family:'JetBrains Mono',monospace;transition:width .5s cubic-bezier(.4,0,.2,1);
+}
+.prob-bar.local{
+  background:linear-gradient(90deg,#0070a8,var(--cyan));
+  box-shadow:inset 0 0 12px rgba(0,229,255,.3);
+}
+.prob-bar.empate{
+  background:linear-gradient(90deg,#8a6000,var(--yellow));
+  box-shadow:inset 0 0 12px rgba(255,224,0,.2);
+}
+.prob-bar.visitante{
+  background:linear-gradient(90deg,#8a0020,var(--red));
+  box-shadow:inset 0 0 12px rgba(255,59,85,.3);
+}
+.prob-right{width:88px;text-align:right;font-size:12px;color:var(--text3);flex-shrink:0}
+.prob-pct{
+  font-family:'JetBrains Mono',monospace;font-weight:700;font-size:16px;color:var(--text1);
+  display:block;
+}
+.prob-odds{font-size:11px;color:var(--text3);font-family:'JetBrains Mono',monospace}
+
+/* ── MODELO GOLES ── */
+.goals-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.goals-box{
+  background:var(--bg3);border:1px solid var(--border-bright);border-radius:8px;
+  padding:14px;text-align:center;
+  position:relative;overflow:hidden;
+}
+.goals-box::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--cyan),transparent);
+}
+.goals-box .lbl{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1.2px;font-weight:600}
+.goals-box .val{
+  font-family:'JetBrains Mono',monospace;font-size:32px;font-weight:700;
+  margin:6px 0 2px;color:var(--cyan);
+  text-shadow:0 0 16px rgba(0,229,255,.6),0 0 32px rgba(0,229,255,.3);
+}
+.goals-box .sub{font-size:11px;color:var(--text3);font-weight:500}
+.goals-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.goals-chip{
+  background:var(--bg3);border:1px solid var(--border-bright);border-radius:5px;
+  padding:5px 12px;font-size:13px;color:var(--text2);font-weight:500;
+}
+.goals-chip strong{color:var(--text1);font-family:'JetBrains Mono',monospace}
+.top-scores{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.score-chip{
+  background:var(--bg3);border:1px solid var(--border-bright);border-radius:5px;
+  padding:5px 12px;font-size:12px;text-align:center;transition:all .15s;
+}
+.score-chip .sc{font-family:'JetBrains Mono',monospace;font-weight:700;color:var(--text1);font-size:14px}
+.score-chip .sp{font-size:10px;color:var(--text3);font-family:'JetBrains Mono',monospace}
+.score-chip.top1{
+  border-color:var(--gold);background:rgba(255,215,0,.08);
+  box-shadow:0 0 10px rgba(255,215,0,.15);
+}
+.score-chip.top1 .sc{color:var(--gold);text-shadow:0 0 8px rgba(255,215,0,.5)}
+
+/* ── ANÁLISIS ── */
+.analysis-box{
+  background:var(--bg3);border:1px solid var(--border-bright);
+  border-radius:8px;padding:16px;font-size:14px;line-height:1.7;color:var(--text2);
+  font-weight:400;
+}
+.analysis-box p{margin-bottom:12px}
+.analysis-box p:last-child{margin-bottom:0}
+.analysis-box strong{color:var(--text1);font-weight:700}
+.analysis-source{
+  font-size:10px;color:var(--text3);margin-top:10px;text-align:right;
+  font-family:'JetBrains Mono',monospace;letter-spacing:.5px;
+}
+
+/* ── VALUE / SUREBET ── */
+.value-card{border-radius:8px;padding:14px 16px;margin-top:8px;font-size:14px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.value-card.ev{
+  background:rgba(0,255,135,.06);border:1px solid rgba(0,255,135,.35);color:var(--green);
+  box-shadow:0 0 16px rgba(0,255,135,.08);
+}
+.value-card.sb{
+  background:rgba(255,215,0,.06);border:1px solid rgba(255,215,0,.4);color:var(--gold);
+  box-shadow:0 0 16px rgba(255,215,0,.08);
+}
+.value-card .ev-num{
+  font-family:'JetBrains Mono',monospace;font-size:22px;font-weight:700;
+  text-shadow:0 0 12px currentColor;flex-shrink:0;
+}
+.value-card .ev-detail{font-size:13px;color:inherit;opacity:.9;font-weight:500}
+
+/* ── TABLA CUOTAS ── */
+.odds-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+.odds-table th{
+  padding:8px 12px;background:var(--bg3);color:var(--text3);text-align:left;
+  font-size:9px;text-transform:uppercase;letter-spacing:1.5px;font-weight:700;
+  border-bottom:1px solid var(--border-bright);
+}
+.odds-table td{
+  padding:8px 12px;border-bottom:1px solid var(--border);color:var(--text2);
+  font-family:'JetBrains Mono',monospace;font-size:13px;
+}
+.odds-table tr:hover td{background:rgba(0,229,255,.03)}
+.odds-table .best{color:var(--green);font-weight:700;text-shadow:0 0 6px rgba(0,255,135,.4)}
+.collapsible{
+  background:none;border:none;color:var(--text3);font-size:12px;cursor:pointer;
+  padding:10px 0;display:flex;align-items:center;gap:6px;transition:color .2s;
+  font-family:'JetBrains Mono',monospace;font-weight:600;letter-spacing:.5px;
+}
+.collapsible:hover{color:var(--cyan)}
+.collapsible-body{display:none}
+.collapsible-body.open{display:block}
+
+/* ── LOADING ── */
+@keyframes cpulse{0%,100%{opacity:.3;transform:scale(.8)}50%{opacity:1;transform:scale(1)}}
+.loading{display:flex;gap:8px;align-items:center;padding:4px 0}
+.loading span{width:8px;height:8px;border-radius:50%;background:var(--cyan);animation:cpulse 1.2s infinite;box-shadow:0 0 8px var(--cyan)}
+.loading span:nth-child(2){animation-delay:.2s}
+.loading span:nth-child(3){animation-delay:.4s}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── PREDICCIONES TAB ── */
+.tab-inner{padding:20px 24px;max-width:980px;margin:0 auto;width:100%}
+.tab-title{font-size:20px;font-weight:700;margin-bottom:4px;letter-spacing:.5px}
+.tab-sub{font-size:13px;color:var(--text3);margin-bottom:20px;font-weight:500}
+.pred-table{width:100%;border-collapse:collapse;font-size:13px}
+.pred-table th{
+  padding:10px 12px;background:var(--bg2);color:var(--cyan);text-align:left;
+  font-size:9px;text-transform:uppercase;letter-spacing:1.5px;font-weight:700;
+  border-bottom:2px solid rgba(0,229,255,.3);position:sticky;top:0;
+  text-shadow:0 0 6px rgba(0,229,255,.3);
+}
+.pred-table td{
+  padding:9px 12px;border-bottom:1px solid var(--border);
+  color:var(--text2);font-weight:500;
+}
+.pred-table tr:hover td{background:rgba(0,229,255,.03)}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:4px;font-size:11px;font-weight:700;font-family:'JetBrains Mono',monospace}
+.badge.win{background:rgba(0,255,135,.1);color:var(--green);border:1px solid rgba(0,255,135,.35)}
+.badge.lose{background:rgba(255,59,85,.1);color:var(--red);border:1px solid rgba(255,59,85,.3)}
+.badge.pending{background:var(--bg4);color:var(--text3);border:1px solid var(--border-bright)}
+.badge.local{background:rgba(0,229,255,.1);color:var(--cyan);border:1px solid rgba(0,229,255,.3)}
+.badge.empate{background:rgba(255,224,0,.1);color:var(--yellow);border:1px solid rgba(255,224,0,.3)}
+.badge.visitante{background:rgba(255,59,85,.08);color:var(--red);border:1px solid rgba(255,59,85,.25)}
+
+/* ── SISTEMA TAB ── */
+.sistema-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:20px}
+.stat-card{
+  background:var(--bg2);border:1px solid var(--border-bright);border-radius:10px;
+  padding:18px;position:relative;overflow:hidden;
+}
+.stat-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--cyan),transparent);opacity:.6;
+}
+.stat-card .sc-label{font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:1.5px;font-weight:700;margin-bottom:8px}
+.stat-card .sc-val{font-family:'JetBrains Mono',monospace;font-size:30px;font-weight:700;color:var(--text1)}
+.stat-card .sc-sub{font-size:12px;color:var(--text3);margin-top:4px;font-weight:500}
+.stat-card.green .sc-val{color:var(--green);text-shadow:0 0 12px rgba(0,255,135,.4)}
+.stat-card.yellow .sc-val{color:var(--yellow);text-shadow:0 0 12px rgba(255,224,0,.3)}
+.stat-card.blue .sc-val{color:var(--cyan);text-shadow:0 0 12px rgba(0,229,255,.4)}
+.stat-card.red .sc-val{color:var(--red);text-shadow:0 0 12px rgba(255,59,85,.3)}
+.chart-wrap{background:var(--bg2);border:1px solid var(--border-bright);border-radius:10px;padding:18px;margin-bottom:16px}
+.chart-wrap h3{font-size:12px;color:var(--text2);margin-bottom:14px;font-weight:700;text-transform:uppercase;letter-spacing:1px}
+.chart-canvas{max-height:200px}
+.sport-bars{margin-top:10px}
+.sport-bar-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-size:13px}
+.sport-bar-row .s-name{width:100px;color:var(--text2);font-weight:600}
+.sport-bar-row .s-bar{flex:1;height:18px;background:var(--bg3);border-radius:3px;overflow:hidden;border:1px solid var(--border)}
+.sport-bar-row .s-fill{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--purple),var(--cyan));transition:width .5s;box-shadow:inset 0 0 8px rgba(0,229,255,.2)}
+.sport-bar-row .s-pct{width:50px;text-align:right;font-weight:700;color:var(--text1);font-family:'JetBrains Mono',monospace}
+.scheduler-card{background:var(--bg2);border:1px solid var(--border-bright);border-radius:10px;padding:18px;margin-bottom:16px}
+.scheduler-card h3{font-size:12px;color:var(--cyan);margin-bottom:12px;font-weight:700;text-transform:uppercase;letter-spacing:1px;text-shadow:0 0 6px rgba(0,229,255,.3)}
+.job-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);font-size:13px}
+.job-row:last-child{border-bottom:none;padding-bottom:0}
+.job-name{color:var(--text2);font-weight:600}
+.job-next{color:var(--text3);font-size:12px;font-family:'JetBrains Mono',monospace}
+.trigger-btn{
+  padding:6px 14px;border-radius:5px;border:1px solid var(--border-bright);
+  background:transparent;color:var(--text2);font-size:12px;cursor:pointer;
+  transition:all .2s;font-weight:600;letter-spacing:.3px;
+}
+.trigger-btn:hover{background:rgba(0,229,255,.08);color:var(--cyan);border-color:rgba(0,229,255,.5);box-shadow:0 0 10px rgba(0,229,255,.1)}
+.trigger-btn:disabled{opacity:.35;cursor:not-allowed}
+
+/* ── FORMA EQUIPO ── */
+.forma-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.forma-team{font-size:13px;color:var(--text2);width:135px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex-shrink:0;font-weight:600}
+.forma-chips{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+.forma-chip{
+  width:28px;height:28px;border-radius:4px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:700;font-family:'JetBrains Mono',monospace;
+  cursor:default;
+}
+.forma-chip.W{background:rgba(0,255,135,.15);color:var(--green);border:1px solid rgba(0,255,135,.5);box-shadow:0 0 6px rgba(0,255,135,.2)}
+.forma-chip.D{background:rgba(255,224,0,.12);color:var(--yellow);border:1px solid rgba(255,224,0,.4)}
+.forma-chip.L{background:rgba(255,59,85,.12);color:var(--red);border:1px solid rgba(255,59,85,.4)}
+.forma-detail{font-size:11px;color:var(--text3);margin-left:6px;font-family:'JetBrains Mono',monospace;font-weight:600}
+
+/* ── CONTEXTO ESTADIO ── */
+.context-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:8px;margin-bottom:4px}
+.ctx-item{
+  background:var(--bg3);border:1px solid var(--border-bright);border-radius:7px;
+  padding:10px 12px;position:relative;overflow:hidden;
+}
+.ctx-item::after{content:'';position:absolute;bottom:0;left:12px;right:12px;height:1px;background:linear-gradient(90deg,transparent,rgba(0,229,255,.2),transparent)}
+.ctx-item .ctx-lbl{font-size:9px;text-transform:uppercase;letter-spacing:1.5px;color:var(--cyan);font-weight:700;margin-bottom:4px;opacity:.8}
+.ctx-item .ctx-val{font-size:14px;font-weight:700;color:var(--text1);line-height:1.3}
+.ctx-item .ctx-sub{font-size:10px;color:var(--text3);margin-top:3px;font-weight:500;line-height:1.4}
+
+/* ── CHAT CONVERSACIONAL ── */
+.chat-bubble{border-left:3px solid var(--cyan)!important;padding-left:20px!important}
+.chat-bubble p{margin-bottom:10px;color:var(--text2);font-size:14px;line-height:1.7}
+.chat-bubble p:last-of-type{margin-bottom:0}
+.chat-bubble strong{color:var(--text1)!important;font-weight:700}
+.chat-bubble code,.chat-bubble pre{
+  font-family:'JetBrains Mono',monospace;font-size:12px;
+  background:var(--bg3);border:1px solid var(--border-bright);
+  border-radius:4px;padding:2px 6px;color:var(--cyan);
+}
+.chat-bubble pre{display:block;padding:10px 14px;margin:8px 0;white-space:pre-wrap}
+/* ── SCROLLBARS ── */
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(0,229,255,.2);border-radius:2px}
+::-webkit-scrollbar-thumb:hover{background:rgba(0,229,255,.4)}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="logo">
+    <div class="logo-icon">⚡</div>
+    <span class="logo-text">HERMES BETTING INTELLIGENCE</span>
+  </div>
+  <div class="header-nav">
+    <button class="nav-btn active" onclick="switchTab('chat')">Chat</button>
+    <button class="nav-btn" onclick="switchTab('predicciones')">Predicciones</button>
+    <button class="nav-btn" onclick="switchTab('sistema')">Sistema</button>
+  </div>
+  <div class="header-right">
+    <div class="accuracy-badge">
+      <span>Precisión</span>
+      <span class="accuracy-val" id="globalPct">—%</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:6px">
+      <div class="status-dot" id="statusDot"></div>
+      <span class="status-label" id="statusText">Conectando...</span>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Historial</div>
+    </div>
+    <div class="sidebar-scroll" id="historyList">
+      <div style="font-size:12px;color:var(--text3);padding:8px 4px">Cargando...</div>
+    </div>
+    <div class="sidebar-stats">
+      <div class="sidebar-label">Sistema</div>
+      <div class="mini-stat"><span class="label">Predicciones</span><span class="value" id="sbTotal">—</span></div>
+      <div class="mini-stat"><span class="label">Aciertos</span><span class="value" id="sbAciertos" style="color:var(--green)">—</span></div>
+      <div class="mini-stat"><span class="label">Pendientes</span><span class="value" id="sbPendientes" style="color:var(--yellow)">—</span></div>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- TAB: CHAT -->
+    <div class="tab-content active" id="tab-chat">
+      <div class="messages" id="messages">
+        <div class="message assistant">
+          <div class="bubble">
+            <strong style="color:var(--accent2)">Bienvenido a Hermes Betting Intelligence v2</strong><br><br>
+            Sistema de análisis profesional con modelo Poisson de goles, análisis de valor (EV+), detección de surebets y aprendizaje automático.<br><br>
+            <span style="color:var(--text3)">Ejemplos de consultas:</span><br>
+            • <em>"hoy juega colo colo dame información"</em><br>
+            • <em>"real madrid vs barcelona quien gana"</em><br>
+            • <em>"partidos de la primera chilena"</em><br>
+            • <em>"lakers pronostico NBA"</em>
+          </div>
+        </div>
+      </div>
+      <div class="input-area">
+        <div class="input-wrap">
+          <input type="text" id="promptInput" placeholder="Consulta un partido, equipo o liga..." autofocus>
+          <button id="sendBtn" onclick="enviarConsulta()">Analizar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB: PREDICCIONES -->
+    <div class="tab-content" id="tab-predicciones" style="overflow-y:auto">
+      <div class="tab-inner">
+        <div class="tab-title">Historial de Predicciones</div>
+        <div class="tab-sub">Registro completo del sistema de aprendizaje — predicciones automáticas y manuales</div>
+        <div id="predTableWrap">
+          <div style="color:var(--text3);font-size:13px">Cargando predicciones...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB: SISTEMA -->
+    <div class="tab-content" id="tab-sistema" style="overflow-y:auto">
+      <div class="tab-inner">
+        <div class="tab-title">Sistema de Aprendizaje</div>
+        <div class="tab-sub">Métricas de precisión, tendencias y control del scheduler automático</div>
+
+        <div class="sistema-grid" id="sistemaStats">
+          <div class="stat-card blue"><div class="sc-label">Total predicciones</div><div class="sc-val" id="stTotal">—</div></div>
+          <div class="stat-card green"><div class="sc-label">Aciertos</div><div class="sc-val" id="stAciertos">—</div></div>
+          <div class="stat-card red"><div class="sc-label">Fallos</div><div class="sc-val" id="stFallos">—</div></div>
+          <div class="stat-card yellow"><div class="sc-label">Pendientes</div><div class="sc-val" id="stPendientes">—</div></div>
+        </div>
+
+        <div class="chart-wrap">
+          <h3>Precisión global: <strong id="stPct" style="color:var(--green)">—%</strong></h3>
+          <div style="max-width:320px"><canvas id="chartDonut" class="chart-canvas"></canvas></div>
+        </div>
+
+        <div class="chart-wrap">
+          <h3>Precisión por deporte</h3>
+          <div class="sport-bars" id="sportBars">—</div>
+        </div>
+
+        <div class="chart-wrap">
+          <h3>Tendencia últimos 30 días</h3>
+          <canvas id="chartTrend" class="chart-canvas"></canvas>
+        </div>
+
+        <div class="scheduler-card">
+          <h3>Scheduler Automático</h3>
+          <div id="schedulerJobs">
+            <div class="job-row">
+              <span class="job-name">📅 Predicciones diarias</span>
+              <span class="job-next" id="jobPredNext">07:00 (Santiago)</span>
+              <button class="trigger-btn" id="btnTriggerPred" onclick="triggerJob('predicciones')">Ejecutar ahora</button>
+            </div>
+            <div class="job-row">
+              <span class="job-name">📊 Actualizar resultados</span>
+              <span class="job-next" id="jobResNext">23:00 (Santiago)</span>
+              <button class="trigger-btn" id="btnTriggerRes" onclick="triggerJob('resultados')">Ejecutar ahora</button>
+            </div>
+          </div>
+          <div id="schedulerMsg" style="font-size:12px;color:var(--text3);margin-top:10px"></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<script>
+// ── STATE ─────────────────────────────────────────────────────────────────────
+let donutChart = null, trendChart = null;
+
+// ── TABS ──────────────────────────────────────────────────────────────────────
+function switchTab(name) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  event.target.classList.add('active');
+  if (name === 'predicciones') loadPredicciones();
+  if (name === 'sistema') loadSistema();
+}
+
+// ── UTILS ─────────────────────────────────────────────────────────────────────
+const sportIcon = s => s && s.includes('basketball') ? '🏀' : s && s.includes('tennis') ? '🎾' : '⚽';
+
+function md(text) {
+  if (!text) return '';
+  return text
+    .replace(/```[\w]*\n?([\s\S]*?)```/g, '<pre><code>$1</code></pre>')
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/^- (.+)$/gm, '<li style="margin-left:14px;margin-bottom:4px">$1</li>')
+    .split('\n\n').map(p => p.startsWith('<pre') || p.startsWith('<li') ? p : `<p>${p.trim()}</p>`).join('');
+}
+
+function fmtDate(iso) {
+  if (!iso) return '—';
+  try { return new Date(iso).toLocaleString('es-CL', {day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}); }
+  catch { return iso.slice(0,16); }
+}
+
+function maxOdds(casas, key) {
+  let best = 0;
+  casas.forEach(c => { if ((c[key]||0) > best) best = c[key]; });
+  return best || null;
+}
+
+// ── SEND QUERY ────────────────────────────────────────────────────────────────
+document.getElementById('promptInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); enviarConsulta(); }
+});
+
+async function enviarConsulta() {
+  const prompt = document.getElementById('promptInput').value.trim();
+  if (!prompt) return;
+  addMsg('user', `<div class="bubble">${escHtml(prompt)}</div>`);
+  document.getElementById('promptInput').value = '';
+  document.getElementById('sendBtn').disabled = true;
+
+  const lid = addMsg('assistant', `<div class="bubble"><div class="loading"><span></span><span></span><span></span></div> Consultando odds y generando análisis...</div>`);
+
+  try {
+    const r = await fetch('/api/consultar', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({prompt})
+    });
+    if (!r.ok) throw new Error((await r.json()).error || 'Error del servidor');
+    const data = await r.json();
+    document.getElementById(lid).remove();
+    renderResultados(data);
+    loadHistorial();
+    loadSidebarStats();
+  } catch(e) {
+    document.getElementById(lid).remove();
+    addMsg('assistant', `<div class="bubble" style="color:var(--red)">❌ ${escHtml(e.message)}</div>`);
+  } finally {
+    document.getElementById('sendBtn').disabled = false;
+    document.getElementById('promptInput').focus();
+  }
+}
+
+function addMsg(rol, html) {
+  const id = 'msg-' + Date.now() + Math.random().toString(36).slice(2);
+  const d = document.createElement('div');
+  d.className = 'message ' + rol;
+  d.id = id;
+  d.innerHTML = html;
+  document.getElementById('messages').appendChild(d);
+  document.getElementById('messages').scrollTop = 999999;
+  return id;
+}
+
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// ── RENDER RESULTS ────────────────────────────────────────────────────────────
+function renderResultados(data) {
+  if (data.error) { addMsg('assistant', `<div class="bubble" style="color:var(--red)">❌ ${data.error}</div>`); return; }
+
+  // ── Respuesta conversacional ──
+  if (data.tipo === 'chat') {
+    const fuente = data.fuente === 'claude-ai'
+      ? '<span style="font-size:10px;color:var(--cyan);font-family:\'JetBrains Mono\',monospace;opacity:.7">⚡ Claude AI</span>'
+      : '<span style="font-size:10px;color:var(--text3);font-family:\'JetBrains Mono\',monospace;opacity:.7">📚 Base de conocimiento Hermes</span>';
+    addMsg('assistant', `<div class="bubble chat-bubble">${md(data.respuesta)}<div style="margin-top:12px;text-align:right">${fuente}</div></div>`);
+    return;
+  }
+
+  // ── Respuesta de partidos ──
+  const an = data.analisis;
+  let html = '<div class="bubble">';
+  html += `<div style="font-size:12px;color:var(--text3);margin-bottom:10px;font-family:'JetBrains Mono',monospace">`;
+  html += `${sportIcon(an.deporte)} <strong style="color:var(--text2)">${an.deporte}</strong>`;
+  if (an.equipos?.length) html += ` · ${an.equipos.join(', ')}`;
+  html += ` · <strong style="color:var(--cyan)">${data.total_partidos}</strong> partido${data.total_partidos !== 1 ? 's' : ''}`;
+  html += `</div>`;
+
+  for (const r of data.resultados) {
+    html += renderMatchCard(r);
+  }
+
+  html += `<div style="font-size:11px;color:var(--text3);margin-top:14px;padding-top:10px;border-top:1px solid var(--border);font-family:'JetBrains Mono',monospace">`;
+  html += `📡 ${data.fuente} · 🕐 ${fmtDate(new Date().toISOString())}`;
+  html += ` · ⚠️ Probs No-Vig (sin margen)</div>`;
+  html += '</div>';
+
+  addMsg('assistant', html);
+}
+
+function renderMatchCard(r) {
+  const p = r.partido;
+  const probs = p.probabilidades_no_vig;
+  const mg = r.modelo_goles || null;
+  const dist = mg?.distribucion || {};
+  const ap = r.analisis_profesional || {};
+  const enr = r.enriquecimiento || {};
+  const signal = ap.signal || 'EVITAR';
+  const local = p.equipo_local, visit = p.equipo_visitante;
+  const isSoccer = p.deporte && p.deporte.includes('soccer');
+
+  let h = `<div class="result-card">`;
+
+  // ── HEADER ──────────────────────────────────────────────────────────────
+  h += `<div class="card-header">`;
+  h += `<div><div class="card-teams">${sportIcon(p.deporte)} ${local} vs ${visit}</div>`;
+  h += `<div class="card-meta">🏆 ${p.liga} · 🗓 ${fmtDate(p.comienza_en)}</div></div>`;
+  h += `<div class="signal-badge signal-${signal}">${ap.signal_icon || ''} ${signal}</div>`;
+  h += `</div>`;
+
+  h += `<div class="card-body">`;
+
+  // ── CONTEXTO: ESTADIO + CLIMA ────────────────────────────────────────────
+  const infoL = enr.info_local, clima = enr.clima;
+  if (infoL || clima) {
+    h += `<div class="section-hd">🏟 Estadio y Contexto</div>`;
+    h += `<div class="context-grid">`;
+    if (infoL?.estadio) {
+      h += `<div class="ctx-item" style="grid-column:span 2"><div class="ctx-lbl">Estadio</div><div class="ctx-val">${infoL.estadio}</div><div class="ctx-sub">${infoL.ciudad}, ${infoL.pais}${infoL.capacidad ? ' · Cap. '+infoL.capacidad.toLocaleString() : ''}</div></div>`;
+    }
+    if (infoL?.altitud_m) {
+      const altWarn = infoL.altitud_m > 1500 ? ' ⚠️ Altitud significativa' : infoL.altitud_m > 2000 ? ' 🔴 Altitud extrema' : '';
+      h += `<div class="ctx-item"><div class="ctx-lbl">Altitud</div><div class="ctx-val">${infoL.altitud_m.toLocaleString()} m</div><div class="ctx-sub">${altWarn || 'Sin impacto altitudinal'}</div></div>`;
+    }
+    if (infoL?.ventaja_local_pct) {
+      h += `<div class="ctx-item"><div class="ctx-lbl">Ventaja Local</div><div class="ctx-val" style="color:var(--green)">${infoL.ventaja_local_pct}%</div><div class="ctx-sub">Historial en casa</div></div>`;
+    }
+    if (clima) {
+      h += `<div class="ctx-item"><div class="ctx-lbl">Clima actual</div><div class="ctx-val" style="font-size:12px">${clima.descripcion}</div><div class="ctx-sub">${clima.temperatura_c}°C · Viento ${clima.viento_kmh} km/h · Humedad ${clima.humedad_pct}%</div></div>`;
+    }
+    if (infoL?.hinchada) {
+      h += `<div class="ctx-item" style="grid-column:span 2"><div class="ctx-lbl">Hinchada local</div><div class="ctx-val" style="font-size:11px;font-weight:500">${infoL.hinchada}</div></div>`;
+    }
+    h += `</div>`;
+  }
+
+  // ── FORMA RECIENTE ───────────────────────────────────────────────────────
+  const formaL = enr.forma_local || [], formaV = enr.forma_visitante || [];
+  h += `<div class="section-hd">📊 Forma Reciente (últimos partidos)</div>`;
+
+  function renderForma(equipo, forma) {
+    let s = `<div class="forma-row"><div class="forma-team">${equipo}</div><div class="forma-chips">`;
+    if (!forma || !forma.length) {
+      s += `<span style="font-size:11px;color:var(--text3)">Sin datos — el sistema acumula con el tiempo</span>`;
+    } else {
+      for (const f of forma) {
+        const r = f.resultado || '?';
+        s += `<div class="forma-chip ${r}" title="${f.rival} · ${f.goles_favor}-${f.goles_contra} · ${f.fecha}">${r}</div>`;
+      }
+      const wins = forma.filter(f=>f.resultado==='W').length;
+      const pts = forma.reduce((a,f)=>a+(f.resultado==='W'?3:f.resultado==='D'?1:0),0);
+      s += `<span class="forma-detail">${wins}V/${forma.filter(f=>f.resultado==='D').length}E/${forma.filter(f=>f.resultado==='L').length}D · ${pts}pts</span>`;
+    }
+    s += `</div></div>`;
+    return s;
+  }
+  h += renderForma(local, formaL);
+  h += renderForma(visit, formaV);
+
+  // Alineaciones (requiere API externa)
+  h += `<div style="font-size:11px;color:var(--text3);margin-top:4px;padding:6px 0;border-top:1px dashed var(--border)">`;
+  h += `⚙️ <em>Alineaciones y plantillas: requiere integración con API de lineups (API-Football). Próxima versión.</em>`;
+  h += `</div>`;
+
+  // ── PROBABILIDADES ───────────────────────────────────────────────────────
+  h += `<div class="section-hd">📈 Probabilidades reales (Sin margen de casa)</div>`;
+  const probItems = [
+    {key:'local', label:local, cls:'local', prob:probs.local, odds:p.mejor_cuota?.local},
+    ...(isSoccer && probs.empate != null ? [{key:'empate', label:'Empate X', cls:'empate', prob:probs.empate, odds:p.mejor_cuota?.empate}] : []),
+    {key:'visitante', label:visit, cls:'visitante', prob:probs.visitante, odds:p.mejor_cuota?.visitante},
+  ];
+  for (const it of probItems) {
+    const pct = it.prob || 0;
+    h += `<div class="prob-row">`;
+    h += `<div class="prob-label">${it.label}</div>`;
+    h += `<div class="prob-bar-wrap"><div class="prob-bar ${it.cls}" style="width:${Math.min(pct,98)}%">${pct>15?pct+'%':''}</div></div>`;
+    h += `<div class="prob-right"><span class="prob-pct">${pct ? pct+'%' : '—'}</span><span class="prob-odds">@ ${it.odds || '—'}</span></div>`;
+    h += `</div>`;
+  }
+
+  // ── MODELO DE GOLES (solo fútbol) ────────────────────────────────────────
+  if (isSoccer && mg && mg.lambda_total) {
+    h += `<div class="section-hd">⚽ Modelo Poisson — Proyección de Goles</div>`;
+    h += `<div class="goals-grid">`;
+    h += `<div class="goals-box"><div class="lbl">${local}</div><div class="val">${mg.lambda_local}</div><div class="sub">goles esperados</div></div>`;
+    h += `<div class="goals-box"><div class="lbl">${visit}</div><div class="val">${mg.lambda_visitante}</div><div class="sub">goles esperados</div></div>`;
+    h += `</div>`;
+
+    h += `<div class="goals-row">`;
+    h += `<div class="goals-chip">Total: <strong>${mg.lambda_total}</strong></div>`;
+    h += `<div class="goals-chip">Over 2.5: <strong style="color:var(--green)">${mg.prob_over_2_5}%</strong></div>`;
+    h += `<div class="goals-chip">Under 2.5: <strong style="color:var(--red)">${mg.prob_under_2_5}%</strong></div>`;
+    if (dist.resultado_mas_probable) h += `<div class="goals-chip">Más probable: <strong>${dist.resultado_mas_probable}</strong></div>`;
+    h += `</div>`;
+
+    if (dist.local_dist && dist.visitante_dist) {
+      const maxV = Math.max(...Object.values(dist.local_dist), ...Object.values(dist.visitante_dist));
+      h += `<div style="margin-top:12px"><div style="font-size:10px;color:var(--text3);margin-bottom:6px">DISTRIBUCIÓN DE GOLES POR EQUIPO</div>`;
+      h += `<div style="display:flex;gap:10px">`;
+      for (const team of ['local', 'visitante']) {
+        const d = team === 'local' ? dist.local_dist : dist.visitante_dist;
+        const cls = team === 'local' ? 'local-bar' : 'visit-bar';
+        const name = team === 'local' ? local : visit;
+        h += `<div style="flex:1"><div style="font-size:10px;color:var(--text3);margin-bottom:4px">${name}</div>`;
+        h += `<div style="display:flex;align-items:flex-end;gap:2px;height:50px">`;
+        for (let k = 0; k <= 5; k++) {
+          const pct = d[k] || 0;
+          const hpx = maxV > 0 ? Math.max(2, Math.round(pct / maxV * 46)) : 2;
+          h += `<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:1px">`;
+          h += `<div class="bar ${cls}" style="width:100%;height:${hpx}px;border-radius:2px 2px 0 0"></div>`;
+          h += `<div style="font-size:9px;color:var(--text3)">${k}</div></div>`;
+        }
+        h += `</div></div>`;
+      }
+      h += `</div></div>`;
+    }
+
+    if (dist.top_resultados?.length) {
+      h += `<div style="font-size:10px;color:var(--text3);margin:10px 0 6px">MARCADORES MÁS PROBABLES</div>`;
+      h += `<div class="top-scores">`;
+      dist.top_resultados.forEach((s, i) => {
+        h += `<div class="score-chip ${i===0?'top1':''}">`;
+        h += `<div class="sc">${s.marcador}</div><div class="sp">${s.prob}%</div></div>`;
+      });
+      h += `</div>`;
+    }
+  }
+
+  // ── ANÁLISIS PROFESIONAL ─────────────────────────────────────────────────
+  if (ap.texto) {
+    h += `<div class="section-hd">🧠 Análisis Hermes</div>`;
+    h += `<div class="analysis-box">${md(ap.texto)}`;
+    h += `<div class="analysis-source">Análisis: ${ap.fuente === 'claude-ai' ? 'Claude AI' : 'Motor de reglas Hermes'}</div></div>`;
+  }
+
+  // ── VALUE BETS ───────────────────────────────────────────────────────────
+  if (r.value_bets?.length) {
+    h += `<div class="section-hd">🎯 Value Bets (EV Positivo)</div>`;
+    for (const vb of r.value_bets) {
+      h += `<div class="value-card ev">`;
+      h += `<span class="ev-num">EV +${vb.ev_porcentaje}%</span>`;
+      h += `<span class="ev-detail"><strong>${vb.resultado.toUpperCase()}</strong> @ <strong>${vb.cuota}</strong> &nbsp;·&nbsp; Prob real: ${vb.probabilidad_real}% &nbsp;·&nbsp; Kelly 25%: <strong>$${(vb.stake_kelly||0).toLocaleString()}</strong></span>`;
+      h += `</div>`;
+    }
+  }
+
+  // ── SUREBETS ─────────────────────────────────────────────────────────────
+  if (r.surebets?.length) {
+    const sb = r.surebets[0];
+    h += `<div class="section-hd">💎 Surebet Detectado</div>`;
+    h += `<div class="value-card sb">`;
+    h += `<span class="ev-num">${sb.retorno_porcentaje}% garantizado</span>`;
+    h += `<span class="ev-detail">Casas: <strong>${sb.casas_usadas.join(' + ')}</strong> &nbsp;·&nbsp; $10.000 → <strong>$${(sb.retorno_estimado||0).toLocaleString()}</strong></span>`;
+    h += `</div>`;
+  }
+
+  // ── CUOTAS (collapsible) ─────────────────────────────────────────────────
+  if (p.casas?.length) {
+    const uid = 'tbl-' + Math.random().toString(36).slice(2);
+    h += `<button class="collapsible" onclick="toggleTbl('${uid}')">▸ Ver cuotas por casa (${p.casas.length} libros)</button>`;
+    h += `<div id="${uid}" class="collapsible-body">`;
+    const bL = maxOdds(p.casas,'local'), bE = maxOdds(p.casas,'empate'), bV = maxOdds(p.casas,'visitante');
+    const showEmpate = isSoccer && p.casas.some(c => c.empate != null);
+    h += `<table class="odds-table"><thead><tr><th>Casa</th><th>${local}</th>`;
+    if (showEmpate) h += `<th>Empate X</th>`;
+    h += `<th>${visit}</th></tr></thead><tbody>`;
+    for (const c of p.casas) {
+      h += `<tr><td><strong>${c.nombre}</strong></td>`;
+      h += `<td class="${c.local===bL?'best':''}">${c.local||'—'}</td>`;
+      if (showEmpate) h += `<td class="${c.empate===bE?'best':''}">${c.empate||'—'}</td>`;
+      h += `<td class="${c.visitante===bV?'best':''}">${c.visitante||'—'}</td></tr>`;
+    }
+    h += `</tbody></table>`;
+    if (isSoccer && p.over_under?.length) {
+      h += `<div style="margin-top:10px;font-size:11px;color:var(--text3)">Over/Under 2.5:</div>`;
+      for (const ou of p.over_under.slice(0,4)) {
+        const mks = ou.mercados?.filter(m=>m.punto===2.5) || [];
+        if (!mks.length) continue;
+        h += `<div style="font-size:12px;margin-top:4px;color:var(--text2)"><strong>${ou.casa}:</strong> `;
+        mks.forEach(m => h += `${m.nombre} @ ${m.cuota} &nbsp;`);
+        h += `</div>`;
+      }
+    }
+    h += `</div>`;
+  }
+
+  h += `</div></div>`;
+  return h;
+}
+
+function toggleTbl(id) {
+  const el = document.getElementById(id);
+  el.classList.toggle('open');
+  const btn = el.previousElementSibling;
+  btn.textContent = btn.textContent.startsWith('▸') ?
+    btn.textContent.replace('▸','▾') : btn.textContent.replace('▾','▸');
+}
+
+// ── HISTORIAL SIDEBAR ─────────────────────────────────────────────────────────
+async function loadHistorial() {
+  try {
+    const data = await (await fetch('/api/historial')).json();
+    const el = document.getElementById('historyList');
+    if (!data.length) { el.innerHTML = '<div style="font-size:12px;color:var(--text3);padding:8px 4px">Sin consultas aún</div>'; return; }
+    el.innerHTML = data.map(it => `
+      <div class="history-item" onclick="replayHistory('${escHtml(it.prompt)}')">
+        <div class="h-prompt">${escHtml(it.prompt.substring(0,42))}${it.prompt.length>42?'…':''}</div>
+        <div class="h-meta">${fmtDate(it.timestamp)} · ${it.deporte}</div>
+      </div>`).join('');
+  } catch {}
+}
+
+function replayHistory(prompt) {
+  document.getElementById('promptInput').value = prompt;
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-chat').classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.nav-btn')[0].classList.add('active');
+  enviarConsulta();
+}
+
+// ── SIDEBAR STATS ─────────────────────────────────────────────────────────────
+async function loadSidebarStats() {
+  try {
+    const s = await (await fetch('/api/stats')).json();
+    document.getElementById('sbTotal').textContent = s.total;
+    document.getElementById('sbAciertos').textContent = s.aciertos;
+    document.getElementById('sbPendientes').textContent = s.pendientes;
+    document.getElementById('globalPct').textContent = s.porcentaje_global + '%';
+  } catch {}
+}
+
+// ── PREDICCIONES TAB ──────────────────────────────────────────────────────────
+async function loadPredicciones() {
+  const wrap = document.getElementById('predTableWrap');
+  try {
+    const data = await (await fetch('/api/predicciones')).json();
+    if (!data.length) {
+      wrap.innerHTML = '<div style="color:var(--text3);font-size:13px">Sin predicciones almacenadas aún. El scheduler guardará predicciones diariamente a las 07:00.</div>';
+      return;
+    }
+    let h = `<table class="pred-table"><thead><tr>
+      <th>Partido</th><th>Liga</th><th>Fecha</th>
+      <th>Predicción</th><th>Confianza</th>
+      <th>Goles (L/V)</th><th>Resultado</th><th>✓</th>
+    </tr></thead><tbody>`;
+    for (const p of data) {
+      const icon = sportIcon(p.deporte);
+      const acBadge = p.acertada === 1 ? '<span class="badge win">✓ Acertó</span>'
+                    : p.acertada === 0 ? '<span class="badge lose">✗ Falló</span>'
+                    : '<span class="badge pending">⏳ Pendiente</span>';
+      const predBadge = `<span class="badge ${p.prediccion}">${p.prediccion||'—'}</span>`;
+      const res = p.resultado_real ? `<span class="badge ${p.resultado_real}">${p.resultado_real}</span>` : '—';
+      const goles = (p.goles_real_local !== null && p.goles_real_visitante !== null)
+        ? `${p.goles_real_local}-${p.goles_real_visitante}`
+        : (p.goles_esperados_local ? `${p.goles_esperados_local}/${p.goles_esperados_visitante}*` : '—');
+      h += `<tr>
+        <td>${icon} <strong>${p.equipo_local}</strong> vs ${p.equipo_visitante}</td>
+        <td style="color:var(--text3)">${p.liga||'—'}</td>
+        <td style="color:var(--text3)">${fmtDate(p.fecha_partido)}</td>
+        <td>${predBadge}</td>
+        <td>${p.confianza ? p.confianza.toFixed(1)+'%' : '—'}</td>
+        <td style="color:var(--text3)">${goles}</td>
+        <td>${res}</td>
+        <td>${acBadge}</td>
+      </tr>`;
+    }
+    h += `</tbody></table>`;
+    h += `<div style="font-size:11px;color:var(--text3);margin-top:8px">* goles esperados (Poisson) — resultado real en espera</div>`;
+    wrap.innerHTML = h;
+  } catch(e) {
+    wrap.innerHTML = `<div style="color:var(--red)">Error cargando predicciones: ${e.message}</div>`;
+  }
+}
+
+// ── SISTEMA TAB ───────────────────────────────────────────────────────────────
+async function loadSistema() {
+  try {
+    const s = await (await fetch('/api/stats')).json();
+    document.getElementById('stTotal').textContent = s.total;
+    document.getElementById('stAciertos').textContent = s.aciertos;
+    document.getElementById('stFallos').textContent = s.fallidos;
+    document.getElementById('stPendientes').textContent = s.pendientes;
+    document.getElementById('stPct').textContent = s.porcentaje_global + '%';
+
+    // Donut
+    if (donutChart) donutChart.destroy();
+    const ctx = document.getElementById('chartDonut').getContext('2d');
+    donutChart = new Chart(ctx, {
+      type: 'doughnut',
+      data: {
+        labels: ['Aciertos', 'Fallos', 'Pendientes'],
+        datasets: [{
+          data: [s.aciertos, s.fallidos, s.pendientes],
+          backgroundColor: ['#10b981','#ef4444','#6b7280'],
+          borderWidth: 0,
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: true, cutout: '70%',
+        plugins: {legend:{labels:{color:'#a0a0c0',font:{size:12}}}}
+      }
+    });
+
+    // Sport bars
+    const sb = document.getElementById('sportBars');
+    if (s.por_deporte?.length) {
+      sb.innerHTML = s.por_deporte.map(d => `
+        <div class="sport-bar-row">
+          <span class="s-name">${sportIcon(d.deporte)} ${d.deporte}</span>
+          <div class="s-bar"><div class="s-fill" style="width:${d.porcentaje}%"></div></div>
+          <span class="s-pct">${d.porcentaje}%</span>
+        </div>`).join('');
+    } else {
+      sb.innerHTML = '<div style="color:var(--text3);font-size:13px">Sin datos por deporte aún</div>';
+    }
+
+    // Trend chart
+    if (s.tendencia?.length) {
+      if (trendChart) trendChart.destroy();
+      const ctx2 = document.getElementById('chartTrend').getContext('2d');
+      const labels = s.tendencia.map(t => t.fecha).reverse();
+      const vals = s.tendencia.map(t => t.pct).reverse();
+      trendChart = new Chart(ctx2, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [{
+            label: 'Precisión %',
+            data: vals,
+            borderColor: '#7c3aed',
+            backgroundColor: 'rgba(124,58,237,.12)',
+            fill: true, tension: .35, pointRadius: 3,
+            pointBackgroundColor: '#7c3aed',
+          }]
+        },
+        options: {
+          responsive:true, maintainAspectRatio:true,
+          scales:{
+            y:{min:0,max:100,ticks:{color:'#606080'},grid:{color:'#1a1a2e'}},
+            x:{ticks:{color:'#606080',maxTicksLimit:10},grid:{color:'#1a1a2e'}}
+          },
+          plugins:{legend:{labels:{color:'#a0a0c0'}}}
+        }
+      });
+    }
+  } catch(e) { console.error(e); }
+
+  // Scheduler
+  try {
+    const sc = await (await fetch('/api/scheduler/status')).json();
+    const p = sc.jobs?.find(j => j.id === 'predicciones_diarias');
+    const r = sc.jobs?.find(j => j.id === 'actualizar_resultados');
+    if (p?.next_run) document.getElementById('jobPredNext').textContent = fmtDate(p.next_run);
+    if (r?.next_run) document.getElementById('jobResNext').textContent = fmtDate(r.next_run);
+    if (sc.ultima_prediccion) {
+      document.getElementById('schedulerMsg').textContent =
+        `Último run: predicciones ${fmtDate(sc.ultima_prediccion)} | resultados ${fmtDate(sc.ultimo_resultado)}`;
+    }
+  } catch {}
+}
+
+async function triggerJob(tipo) {
+  const btn = document.getElementById(tipo === 'predicciones' ? 'btnTriggerPred' : 'btnTriggerRes');
+  btn.disabled = true;
+  btn.textContent = 'Ejecutando...';
+  const msg = document.getElementById('schedulerMsg');
+  msg.textContent = `Ejecutando ${tipo}...`;
+  try {
+    const r = await fetch(`/api/scheduler/${tipo}`, {method:'POST'});
+    const d = await r.json();
+    msg.textContent = d.mensaje || (d.ok ? 'Completado' : 'Error: ' + d.error);
+    msg.style.color = d.ok ? 'var(--green)' : 'var(--red)';
+    if (tipo === 'predicciones') loadPredicciones();
+  } catch(e) {
+    msg.textContent = 'Error: ' + e.message;
+    msg.style.color = 'var(--red)';
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Ejecutar ahora';
+  }
+}
+
+// ── HEALTH CHECK ──────────────────────────────────────────────────────────────
+async function checkHealth() {
+  try {
+    const d = await (await fetch('/api/health')).json();
+    document.getElementById('statusDot').className = 'status-dot' + (d.status==='ok'?'':' offline');
+    let txt = d.status === 'ok' ? 'Online' : 'Error';
+    if (!d.api_key) txt += ' · Sin odds key';
+    if (d.anthropic_key) txt += ' · AI activa';
+    document.getElementById('statusText').textContent = txt;
+  } catch {
+    document.getElementById('statusDot').className = 'status-dot offline';
+    document.getElementById('statusText').textContent = 'Desconectado';
+  }
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+loadHistorial();
+loadSidebarStats();
+checkHealth();
+setInterval(checkHealth, 20000);
+setInterval(loadSidebarStats, 60000);
+</script>
+</body>
+</html>

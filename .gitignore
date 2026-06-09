@@ -1,0 +1,51 @@
+# === I/O HEAVY: Herramientas IA (588 archivos, 96.7% del total) ===
+.hermes/
+.claude/
+
+# === Cachés de compilación/empaquetado ===
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+.venv/
+
+# === Artefactos de build ===
+dist/
+build/
+*.egg-info/
+*.egg
+.next/
+.nuxt/
+
+# === Librerías externas (alta densidad de inodes) ===
+node_modules/
+vendor/
+bower_components/
+
+# === Cachés de herramientas ===
+.cache/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+
+# === Archivos de entorno y DB ===
+.env
+*.db
+*.sqlite
+*.sqlite3
+
+# === Cachés de gestores de paquetes ===
+.npm/
+.pip/
+/go/pkg/mod/
+.cargo/registry/
+
+# === Logs ===
+*.log
+logs/

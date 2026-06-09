@@ -1,0 +1,23 @@
+# === I/O HEAVY ===
+.hermes/
+.claude/
+
+# === Cachés y builds ===
+**/__pycache__/
+**/*.pyc
+**/node_modules/
+**/dist/
+**/build/
+**/.next/
+**/venv/
+**/.venv/
+**/.cache/
+
+# === Archivos no relevantes para IA ===
+*.db
+*.sqlite
+*.log
+.env
+**/*.pyc
+**/*.pdf
+**/*.tex

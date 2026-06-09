@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0a0a0f">
+<meta name="description" content="Análisis completo del partido. Cuotas, probabilidades reales, surebets, EV+ y reseña experta.">
+<title>Partido — Mundial 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════════════
+   PARTIDO — FULL MATCH PAGE · DARK PRO
+   Mobile-first · #0a0a0f · #00d4ff / #00ff88
+   ═══════════════════════════════════════════════════════ */
+:root {
+  --bg:         #0a0a0f;
+  --bg-card:    #0e0e18;
+  --bg-surface: #111119;
+  --border:     #1c1c2a;
+  --cyan:       #00d4ff;
+  --cyan-dim:   rgba(0,212,255,.07);
+  --cyan-mid:   rgba(0,212,255,.14);
+  --green:      #00ff88;
+  --green-dim:  rgba(0,255,136,.07);
+  --green-mid:  rgba(0,255,136,.14);
+  --yellow:     #ffc400;
+  --red:        #ff4466;
+  --red-dim:    rgba(255,68,102,.08);
+  --white:      #f0f0f8;
+  --text-1:     #e0e0ec;
+  --text-2:     #9898b0;
+  --text-3:     #5c5c72;
+  --text-4:     #3c3c50;
+  --font:       'Inter', system-ui, sans-serif;
+  --font-mono:  'JetBrains Mono', monospace;
+  --radius-sm:  8px;
+  --radius:     10px;
+  --radius-lg:  14px;
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--font);
+  background:var(--bg);
+  color:var(--text-1);
+  min-height:100vh;min-height:100dvh;
+  font-size:14px;line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+  position:relative;overflow-x:hidden;
+}
+body::before{
+  content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse at 15% 0%, rgba(0,212,255,.025) 0%, transparent 50%),
+    radial-gradient(ellipse at 85% 100%, rgba(0,255,136,.02) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 50%, rgba(0,212,255,.01) 0%, transparent 70%);
+}
+
+/* ── TOP BAR ── */
+#topBar{
+  position:fixed;top:0;left:0;right:0;z-index:1000;
+  background:rgba(10,10,15,.92);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  border-bottom:1px solid var(--border);
+  padding:0 12px;height:52px;
+  display:flex;align-items:center;
+}
+.back-btn{
+  color:var(--cyan);text-decoration:none;font-size:13px;
+  font-weight:600;display:flex;align-items:center;gap:4px;
+  padding:6px 12px;border-radius:6px;transition:background .15s;
+}
+.back-btn:hover{background:var(--cyan-dim)}
+
+/* ── MAIN ── */
+#main{
+  padding:68px 16px 32px;
+  max-width:1400px;margin:0 auto;
+  position:relative;z-index:1;
+}
+
+/* ── LOADING / ERROR ── */
+.loading{
+  display:flex;flex-direction:column;align-items:center;gap:12px;
+  padding:48px 16px;color:var(--text-3);
+}
+.spinner{
+  width:30px;height:30px;border:2.5px solid var(--border);
+  border-top-color:var(--cyan);border-radius:50%;
+  animation:spin .7s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.error-state{text-align:center;padding:36px 16px;color:var(--red);font-size:13px}
+
+/* ═══════════ MATCH HEADER ═══════════ */
+.match-header{
+  background:var(--bg-card);border:1px solid var(--border);
+  border-radius:var(--radius-lg);padding:20px 16px;
+  text-align:center;margin-bottom:16px;
+  position:relative;overflow:hidden;
+}
+.match-header::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg, transparent, var(--cyan), transparent);
+}
+.header-flags{font-size:48px;line-height:1;margin-bottom:8px}
+.header-teams{
+  font-size:20px;font-weight:800;color:var(--white);
+  letter-spacing:-.3px;margin-bottom:6px;
+}
+.header-vs{color:var(--text-4);font-size:11px;text-transform:uppercase;letter-spacing:1px;margin:0 6px}
+.header-datetime{font-size:11.5px;color:var(--text-3);margin-bottom:10px}
+.header-datetime .hdate{color:var(--text-2);font-weight:600}
+.header-datetime .htime{color:var(--cyan);font-weight:700;font-family:var(--font-mono);margin-left:6px}
+
+.header-badges{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.badge-h{
+  display:inline-flex;align-items:center;gap:4px;
+  padding:4px 12px;border-radius:16px;font-size:10px;
+  font-weight:700;letter-spacing:.3px;font-family:var(--font-mono);
+}
+.badge-h.surebet{
+  background:var(--green-dim);border:1px solid rgba(0,255,136,.25);
+  color:var(--green);
+}
+.badge-h.ev{
+  background:var(--cyan-dim);border:1px solid rgba(0,212,255,.25);
+  color:var(--cyan);
+}
+
+/* ═══════════ SECTIONS ═══════════ */
+.section{
+  background:var(--bg-card);border:1px solid var(--border);
+  border-radius:var(--radius);padding:16px 14px;
+  margin-bottom:10px;
+}
+.section-title{
+  font-size:9px;text-transform:uppercase;letter-spacing:1.5px;
+  color:var(--cyan);font-weight:700;margin-bottom:10px;
+  padding-bottom:6px;border-bottom:1px solid rgba(0,212,255,.12);
+  display:flex;align-items:center;gap:6px;
+}
+
+/* ── Expert review ── */
+.expert-box{
+  background:linear-gradient(135deg, rgba(0,212,255,.05), rgba(0,255,136,.03));
+  border:1px solid rgba(0,212,255,.16);border-radius:var(--radius-sm);
+  padding:14px 16px;position:relative;
+}
+.expert-box .ex-icon{
+  font-size:10px;color:var(--cyan);font-weight:700;
+  text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;
+  display:block;
+}
+.expert-box .ex-text{
+  font-size:13px;line-height:1.8;color:var(--text-2);
+}
+.expert-box .ex-text strong{color:var(--text-1);font-weight:700}
+
+/* ── Odds table ── */
+.odds-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.odds-table{width:100%;border-collapse:collapse;font-size:12px;min-width:280px}
+.odds-table th{
+  padding:7px 8px;text-align:left;font-weight:600;
+  color:var(--text-3);font-size:8.5px;letter-spacing:.6px;
+  text-transform:uppercase;border-bottom:1px solid var(--border);
+}
+.odds-table th.num{text-align:center}
+.odds-table td{
+  padding:8px;border-bottom:1px solid rgba(28,28,42,.4);
+  color:var(--text-2);font-weight:500;font-variant-numeric:tabular-nums;
+}
+.odds-table td.num{text-align:center;font-weight:600}
+.odds-table td.best{
+  color:var(--green);font-weight:700;
+  background:var(--green-dim);border-radius:3px;
+  font-family:var(--font-mono);
+}
+.odds-table .casa-name{font-weight:600;color:var(--text-1)}
+
+/* ── Prob bars ── */
+.prob-row{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.prob-label{
+  width:100px;font-size:11px;color:var(--text-2);font-weight:600;
+  flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.prob-track{
+  flex:1;height:26px;background:#1a1a28;border-radius:6px;
+  overflow:hidden;border:1px solid var(--border);
+}
+.prob-bar{
+  height:100%;border-radius:5px;display:flex;align-items:center;
+  padding-left:8px;font-size:11px;font-weight:700;color:#fff;
+  transition:width .5s ease;
+}
+.prob-bar.local-bar{background:linear-gradient(90deg, #006080, var(--cyan))}
+.prob-bar.draw-bar{background:linear-gradient(90deg, #604000, var(--yellow))}
+.prob-bar.away-bar{background:linear-gradient(90deg, #700028, var(--red))}
+.prob-pct{
+  width:55px;text-align:right;font-size:13px;
+  font-weight:700;color:var(--text-1);flex-shrink:0;
+  font-family:var(--font-mono);
+}
+.prob-odds{font-size:8.5px;color:var(--text-3);display:block;font-weight:500}
+
+/* ── Best odds chips ── */
+.best-row{display:flex;gap:8px;flex-wrap:wrap}
+.best-chip{
+  background:var(--bg-surface);border:1px solid var(--border);
+  border-radius:var(--radius-sm);padding:12px 14px;flex:1;min-width:100px;
+}
+.best-chip .chip-label{font-size:8.5px;text-transform:uppercase;letter-spacing:1px;color:var(--text-3);margin-bottom:4px}
+.best-chip .chip-val{font-size:22px;font-weight:800;color:var(--green);font-family:var(--font-mono)}
+.best-chip .chip-casa{font-size:9px;color:var(--text-3);margin-top:4px}
+
+/* ── Over/Under ── */
+.ou-row{display:flex;gap:6px;flex-wrap:wrap}
+.ou-chip{
+  background:var(--bg-surface);border:1px solid var(--border);
+  border-radius:6px;padding:6px 10px;font-size:10px;
+  font-variant-numeric:tabular-nums;
+}
+.ou-chip .oul{color:var(--text-3);font-weight:500}
+.ou-chip .ouv{color:var(--text-1);font-weight:700;margin-left:5px}
+
+/* ── Value / Surebet alerts ── */
+.value-alert{
+  background:var(--cyan-dim);border:1px solid rgba(0,212,255,.16);
+  border-radius:var(--radius-sm);padding:10px 14px;margin-bottom:6px;
+  font-size:11px;
+}
+.value-alert strong{color:var(--cyan)}
+.value-alert .vsub{color:var(--text-3);margin-top:4px;font-size:10px}
+
+.surebet-alert{
+  background:var(--green-dim);border:1px solid rgba(0,255,136,.20);
+  border-radius:var(--radius-sm);padding:10px 14px;margin-bottom:6px;
+  font-size:11px;
+}
+.surebet-alert strong{color:var(--green)}
+.surebet-alert .ssub{color:var(--text-3);margin-top:4px;font-size:10px}
+
+/* ── Kelly table ── */
+.kelly-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.kelly-table{
+  width:100%;border-collapse:collapse;font-size:10px;margin-top:4px;min-width:360px;
+}
+.kelly-table th{
+  padding:6px 5px;text-align:left;font-weight:600;
+  color:var(--text-3);font-size:8px;text-transform:uppercase;
+  letter-spacing:.5px;border-bottom:1px solid var(--border);
+}
+.kelly-table th.num{text-align:right}
+.kelly-table td{
+  padding:6px 5px;border-bottom:1px solid rgba(28,28,42,.35);
+  color:var(--text-2);font-variant-numeric:tabular-nums;
+}
+.kelly-table td.num{text-align:right}
+.kelly-table td.stake{color:var(--green);font-weight:600;font-family:var(--font-mono)}
+
+/* ── Stadium + Weather card ── */
+.stadium-section{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:16px 14px;margin-bottom:10px}
+.stadium-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stadium-info{}
+.stadium-climate{}
+.stadium-name{font-size:15px;font-weight:800;color:var(--white);margin-bottom:2px}
+.stadium-loc{font-size:11px;color:var(--text-2);margin-bottom:4px}
+.stadium-cap{font-size:10px;color:var(--text-3);font-family:var(--font-mono);display:flex;align-items:center;gap:4px}
+.altitude-badge{
+  display:inline-flex;align-items:center;gap:4px;
+  padding:3px 10px;border-radius:10px;font-size:9.5px;
+  font-weight:700;letter-spacing:.3px;margin-top:6px;
+  background:var(--yellow);color:#1a1a00;
+}
+.altitude-badge.warn{
+  background:var(--red-dim);border:1px solid rgba(255,68,102,.25);
+  color:var(--red);
+}
+.weather-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.weather-item{
+  background:var(--bg-surface);border:1px solid var(--border);
+  border-radius:var(--radius-sm);padding:8px 10px;
+  display:flex;flex-direction:column;gap:2px;
+}
+.weather-item .wi-icon{font-size:16px;line-height:1}
+.weather-item .wi-val{font-size:16px;font-weight:700;color:var(--white);font-family:var(--font-mono)}
+.weather-item .wi-label{font-size:8.5px;color:var(--text-3);text-transform:uppercase;letter-spacing:.6px}
+.weather-desc{font-size:11px;color:var(--cyan);font-weight:600;margin-bottom:8px}
+.weather-note{font-size:9px;color:#666;margin-top:4px;text-align:right;line-height:1.4}
+.stadium-loading{text-align:center;padding:14px;font-size:11px;color:var(--text-4)}
+@media (max-width: 480px){
+  .stadium-grid{grid-template-columns:1fr}
+  .weather-grid{grid-template-columns:1fr 1fr}
+}
+
+/* ── Placeholder sections ── */
+.placeholder-section{
+  background:var(--bg-card);border:1px dashed var(--border);
+  border-radius:var(--radius);padding:20px 14px;
+  margin-bottom:10px;text-align:center;
+}
+.placeholder-section .ph-icon{font-size:28px;margin-bottom:8px}
+.placeholder-section .ph-title{font-size:12px;color:var(--text-3);font-weight:600}
+.placeholder-section .ph-sub{font-size:10px;color:var(--text-4);margin-top:4px}
+
+/* ── FOOTER ── */
+.footer{
+  padding:20px 16px 28px;text-align:center;
+  border-top:1px solid var(--border);
+  max-width:1400px;margin:0 auto;position:relative;z-index:1;
+}
+.footer-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  background:var(--red-dim);border:1px solid rgba(255,68,102,.18);
+  border-radius:20px;padding:5px 14px;font-size:10px;
+  font-weight:700;color:var(--red);margin-bottom:8px;letter-spacing:.3px;
+}
+.footer-text{font-size:9px;color:var(--text-3);line-height:1.7}
+.footer-text a{color:var(--cyan);text-decoration:none}
+
+@media (max-width: 767px){
+  #main{max-width:100%;padding:68px 12px 32px}
+  .match-header{padding:16px 12px}
+  .header-teams{font-size:18px}
+  .header-flags{font-size:40px}
+  .section{padding:14px 10px}
+}
+@media (min-width: 480px){
+  .match-header{padding:24px 20px}
+  .header-teams{font-size:22px}
+}
+
+/* ═══════════ ANIMATIONS: FLAG WAVE ═══════════ */
+.flag-wave {
+  display: inline-block;
+  transform-origin: left center;
+  animation: flagWave 2s ease-in-out infinite;
+}
+.header-flags .flag-wave:nth-child(1) { animation-delay: 0s; }
+.header-flags .flag-wave:nth-child(2) { animation-delay: 0.18s; }
+.header-flags .flag-wave:nth-child(3) { animation-delay: 0.36s; }
+
+@keyframes flagWave {
+  0%, 100% { transform: rotate(0deg) skewX(0deg); }
+  15%  { transform: rotate(2.5deg) skewX(-2deg); }
+  35%  { transform: rotate(-1.5deg) skewX(1.5deg); }
+  55%  { transform: rotate(1.8deg) skewX(-1.2deg); }
+  75%  { transform: rotate(-2deg) skewX(2deg); }
+}
+
+/* ═══════════ ANIMATIONS: VS RETRO ═══════════ */
+.header-vs {
+  display: inline-block;
+  font-weight: 900;
+  animation: vsPulse 1.5s ease-in-out infinite, vsGlow 3s step-end infinite;
+}
+@keyframes vsPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.3); }
+}
+@keyframes vsGlow {
+  0%, 25%   { color: #00d4ff; text-shadow: 0 0 6px #00d4ff, 0 0 14px rgba(0,212,255,.6); }
+  26%, 50%  { color: #00ff88; text-shadow: 0 0 6px #00ff88, 0 0 14px rgba(0,255,136,.6); }
+  51%, 75%  { color: #ff4444; text-shadow: 0 0 6px #ff4444, 0 0 14px rgba(255,68,102,.6); }
+  76%, 100% { color: #ffc400; text-shadow: 0 0 6px #ffc400, 0 0 14px rgba(255,196,0,.5); }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════ TOP BAR ═══════ -->
+<div id="topBar">
+  <a href="/" class="back-btn">← Volver a todos los partidos</a>
+</div>
+
+<!-- ═══════ MAIN ═══════ -->
+<main id="main">
+  <div class="loading" id="loading">
+    <div class="spinner"></div>
+    <span>Cargando análisis…</span>
+  </div>
+</main>
+
+<!-- ═══════ FOOTER ═══════ -->
+<footer class="footer" id="footer" style="display:none">
+  <div class="footer-badge">🔞 +18 · Juego responsable</div>
+  <div class="footer-text">
+    Sitio informativo. No ejecuta apuestas ni tiene afiliados con casas.<br>
+    Cuotas via The Odds API · Motor flifli · Probabilidades sin margen.<br>
+    ¿Problemas con el juego? <strong>+56 2 2510 3067</strong> ·
+    <a href="https://www.senda.gob.cl" target="_blank" rel="noopener">senda.gob.cl</a>
+  </div>
+</footer>
+
+<script>
+/* ════════════════════════════════════════════════════
+   PARTIDO — CLIENT ENGINE
+   ════════════════════════════════════════════════════ */
+const $  = (s,c) => (c||document).querySelector(s);
+const $$ = (s,c) => [...(c||document).querySelectorAll(s)];
+
+/* ── COUNTRY → FLAG ── */
+const COUNTRY_FLAGS = {
+  "afganistán":"🇦🇫","albania":"🇦🇱","alemania":"🇩🇪","andorra":"🇦🇩","angola":"🇦🇴",
+  "arabia saudita":"🇸🇦","arabia saudí":"🇸🇦","argelia":"🇩🇿","argentina":"🇦🇷",
+  "armenia":"🇦🇲","australia":"🇦🇺","austria":"🇦🇹","azerbaiyán":"🇦🇿",
+  "bélgica":"🇧🇪","belice":"🇧🇿","bolivia":"🇧🇴","bosnia":"🇧🇦","brasil":"🇧🇷",
+  "bulgaria":"🇧🇬","camerún":"🇨🇲","canadá":"🇨🇦","canada":"🇨🇦","catar":"🇶🇦",
+  "chile":"🇨🇱","china":"🇨🇳","colombia":"🇨🇴","corea del sur":"🇰🇷",
+  "costa rica":"🇨🇷","croacia":"🇭🇷","cuba":"🇨🇺","dinamarca":"🇩🇰","ecuador":"🇪🇨",
+  "egipto":"🇪🇬","el salvador":"🇸🇻","emiratos árabes":"🇦🇪","eslovaquia":"🇸🇰",
+  "eslovenia":"🇸🇮","españa":"🇪🇸","estados unidos":"🇺🇸","eeuu":"🇺🇸","usa":"🇺🇸",
+  "francia":"🇫🇷","gales":"🏴","georgia":"🇬🇪","ghana":"🇬🇭","grecia":"🇬🇷",
+  "guatemala":"🇬🇹","honduras":"🇭🇳","hungría":"🇭🇺","india":"🇮🇳","inglaterra":"🏴",
+  "irán":"🇮🇷","iran":"🇮🇷","irak":"🇮🇶","irlanda":"🇮🇪","islandia":"🇮🇸",
+  "israel":"🇮🇱","italia":"🇮🇹","jamaica":"🇯🇲","japón":"🇯🇵","japon":"🇯🇵",
+  "marruecos":"🇲🇦","méxico":"🇲🇽","mexico":"🇲🇽","nigeria":"🇳🇬","noruega":"🇳🇴",
+  "nueva zelanda":"🇳🇿","países bajos":"🇳🇱","paises bajos":"🇳🇱","holanda":"🇳🇱",
+  "panamá":"🇵🇦","panama":"🇵🇦","paraguay":"🇵🇾","perú":"🇵🇪","peru":"🇵🇪",
+  "polonia":"🇵🇱","portugal":"🇵🇹","reino unido":"🇬🇧","república checa":"🇨🇿",
+  "rumania":"🇷🇴","rusia":"🇷🇺","senegal":"🇸🇳","serbia":"🇷🇸","sudáfrica":"🇿🇦",
+  "suecia":"🇸🇪","suiza":"🇨🇭","túnez":"🇹🇳","turquía":"🇹🇷","ucrania":"🇺🇦",
+  "uruguay":"🇺🇾","venezuela":"🇻🇪",
+  "algeria":"🇩🇿","bosnia & herzegovina":"🇧🇦","bosnia and herzegovina":"🇧🇦",
+  "cape verde":"🇨🇻","congo dr":"🇨🇩","côte d'ivoire":"🇨🇮","cote d'ivoire":"🇨🇮",
+  "curaçao":"🇨🇼","curacao":"🇨🇼","czech republic":"🇨🇿","czechia":"🇨🇿",
+  "dr congo":"🇨🇩","ivory coast":"🇨🇮","jordan":"🇯🇴","korea republic":"🇰🇷",
+  "new zealand":"🇳🇿","norway":"🇳🇴","saudi arabia":"🇸🇦",
+  "scotland":"🏴󠁧󠁢󠁳󠁣󠁴󠁿","south korea":"🇰🇷","tunisia":"🇹🇳","uzbekistan":"🇺🇿",
+};
+
+function flagFor(name) {
+  if (!name) return '🏳️';
+  const low = name.toLowerCase().trim();
+  if (COUNTRY_FLAGS[low]) return COUNTRY_FLAGS[low];
+  const flat = low.normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  for (const [k, v] of Object.entries(COUNTRY_FLAGS)) {
+    if (k.normalize('NFD').replace(/[\u0300-\u036f]/g,'') === flat) return v;
+  }
+  for (const [k, v] of Object.entries(COUNTRY_FLAGS)) {
+    if (low.includes(k) || k.includes(low)) return v;
+  }
+  return '🏳️';
+}
+
+function esc(s) {
+  if (!s) return '—';
+  const d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+function fmtNum(v, dec) {
+  if (v == null || v === 0) return '—';
+  return Number(v).toFixed(dec ?? 1);
+}
+
+function fmtOdds(v) {
+  if (v == null || v === 0) return '—';
+  return String(v);
+}
+
+function toSantiago(iso) {
+  if (!iso) return null;
+  return new Date(iso + (iso.endsWith('Z') || iso.includes('+') ? '' : ''));
+}
+
+function fmtShort(date) {
+  if (!date) return '—';
+  return date.toLocaleString('es-CL', {
+    timeZone:'America/Santiago', hour:'2-digit', minute:'2-digit', hour12:false,
+  });
+}
+
+function fmtFullDate(date) {
+  if (!date) return '';
+  return date.toLocaleString('es-CL', {
+    timeZone:'America/Santiago', weekday:'long', day:'numeric', month:'long',
+  });
+}
+
+/* ═══════════ DATA ═══════════ */
+async function loadPartido() {
+  const slug = window.location.pathname.replace('/partido/', '');
+  const resp = await fetch('/api/partido/' + slug);
+  return resp.json();
+}
+
+/* ═══════════ RENDER ═══════════ */
+function renderPage(data) {
+  const p = data.partido;
+  const date = toSantiago(p.comienza_en);
+  const probs = p.probabilidades_no_vig || {};
+  const hasProbs = probs.local != null && probs.visitante != null;
+  const surebets = p.surebets || [];
+  const valueBets = p.value_bets || [];
+  const hasSurebet = surebets.length > 0;
+  const hasEV = valueBets.length > 0;
+  const casas = p.casas || [];
+  const mejores = p.mejor_cuota || {};
+  const overUnder = p.over_under || [];
+
+  let h = '';
+
+  // ═══ MATCH HEADER ═══
+  h += '<div class="match-header">';
+  h += '<div class="header-flags"><span class="flag-wave">' + flagFor(p.equipo_local) + '</span> <span class="flag-wave">' + flagFor(p.equipo_visitante) + '</span></div>';
+  h += '<div class="header-teams">' + esc(p.equipo_local) + ' <span class="header-vs">vs</span> ' + esc(p.equipo_visitante) + '</div>';
+  if (date) {
+    h += '<div class="header-datetime">';
+    h += '<span class="hdate">' + fmtFullDate(date) + '</span>';
+    h += '<span class="htime">' + fmtShort(date) + ' Santiago</span>';
+    h += '</div>';
+  }
+  if (hasSurebet || hasEV) {
+    h += '<div class="header-badges">';
+    if (hasSurebet) {
+      const sb = surebets[0];
+      h += '<span class="badge-h surebet">💎 Surebet +' + fmtNum(sb.retorno_porcentaje,2) + '%</span>';
+    }
+    if (hasEV) {
+      const best = valueBets.reduce((a,b)=>(a.ev_porcentaje||0)>(b.ev_porcentaje||0)?a:b);
+      h += '<span class="badge-h ev">📈 EV+ +' + fmtNum(best.ev_porcentaje,2) + '%</span>';
+    }
+    h += '</div>';
+  }
+  h += '</div>';
+
+  // ═══ ANÁLISIS EXPERTO ═══
+  if (p.resena_experta && p.resena_experta.trim()) {
+    h += '<div class="section">';
+    h += '<div class="section-title">🧠 Análisis experto</div>';
+    h += '<div class="expert-box">';
+    h += '<span class="ex-icon">📋 Reseña profesional</span>';
+    h += '<div class="ex-text">' + p.resena_experta + '</div>';
+    h += '</div></div>';
+  }
+
+  // ═══ CUOTAS POR CASA ═══
+  if (casas.length > 0) {
+    h += '<div class="section">';
+    h += '<div class="section-title">🏷️ Cuotas por casa</div>';
+    h += '<div class="odds-wrap"><table class="odds-table"><thead><tr>';
+    h += '<th>Casa</th><th class="num">1</th><th class="num">X</th><th class="num">2</th>';
+    h += '</tr></thead><tbody>';
+
+    let bL=0,bE=0,bV=0;
+    casas.forEach(c => {
+      if ((c.local||0)>bL) bL=c.local||0;
+      if ((c.empate||0)>bE) bE=c.empate||0;
+      if ((c.visitante||0)>bV) bV=c.visitante||0;
+    });
+
+    casas.forEach(c => {
+      h += '<tr>';
+      h += '<td class="casa-name">' + esc(c.nombre) + '</td>';
+      h += '<td class="num' + (c.local===bL && bL>0?' best':'') + '">' + fmtOdds(c.local) + '</td>';
+      h += '<td class="num' + (c.empate===bE && bE>0?' best':'') + '">' + fmtOdds(c.empate) + '</td>';
+      h += '<td class="num' + (c.visitante===bV && bV>0?' best':'') + '">' + fmtOdds(c.visitante) + '</td>';
+      h += '</tr>';
+    });
+    h += '</tbody></table></div></div>';
+  }
+
+  // ═══ PROBABILIDADES REALES ═══
+  if (hasProbs) {
+    h += '<div class="section">';
+    h += '<div class="section-title">📊 Probabilidad real (sin margen)</div>';
+    const outcomes = [
+      {label:esc(p.equipo_local), prob:probs.local, cls:'local-bar', odds:p.cuotas_promedio?.local},
+    ];
+    if (probs.empate != null) {
+      outcomes.push({label:'Empate', prob:probs.empate, cls:'draw-bar', odds:p.cuotas_promedio?.empate});
+    }
+    outcomes.push({label:esc(p.equipo_visitante), prob:probs.visitante, cls:'away-bar', odds:p.cuotas_promedio?.visitante});
+
+    outcomes.forEach(o => {
+      if (o.prob == null) return;
+      h += '<div class="prob-row">';
+      h += '<span class="prob-label">' + o.label + '</span>';
+      h += '<div class="prob-track"><div class="prob-bar ' + o.cls + '" style="width:' + o.prob + '%">' + (o.prob > 16 ? o.prob + '%' : '') + '</div></div>';
+      h += '<span class="prob-pct">' + o.prob + '%<span class="prob-odds">' + (o.odds ? 'cuota ' + o.odds : '') + '</span></span>';
+      h += '</div>';
+    });
+    h += '</div>';
+  }
+
+  // ═══ MEJOR CUOTA DISPONIBLE ═══
+  if (mejores.local?.valor || mejores.empate?.valor || mejores.visitante?.valor) {
+    h += '<div class="section">';
+    h += '<div class="section-title">🏆 Mejor cuota disponible</div>';
+    h += '<div class="best-row">';
+    [
+      {key:'local', label:esc(p.equipo_local), d:mejores.local},
+      {key:'empate', label:'Empate', d:mejores.empate},
+      {key:'visitante', label:esc(p.equipo_visitante), d:mejores.visitante},
+    ].forEach(o => {
+      if (!o.d?.valor) return;
+      h += '<div class="best-chip">';
+      h += '<div class="chip-label">' + o.label + '</div>';
+      h += '<div class="chip-val">' + o.d.valor + '</div>';
+      h += '<div class="chip-casa">🏠 ' + esc(o.d.casa || '—') + '</div>';
+      h += '</div>';
+    });
+    h += '</div></div>';
+  }
+
+  // ═══ OVER/UNDER ═══
+  if (overUnder && overUnder.length > 0) {
+    h += '<div class="section">';
+    h += '<div class="section-title">⚽ Goles (Over/Under)</div>';
+    h += '<div class="ou-row">';
+    overUnder.slice(0,6).forEach(ou => {
+      (ou.mercados||[]).forEach(m => {
+        h += '<div class="ou-chip"><span class="oul">' + esc(ou.casa) + ' ' + m.nombre + ' ' + m.punto + '</span><span class="ouv">' + m.cuota + '</span></div>';
+      });
+    });
+    h += '</div></div>';
+  }
+
+  // ═══ VALUE BETS ═══
+  if (valueBets.length > 0) {
+    h += '<div class="section">';
+    h += '<div class="section-title">📈 Oportunidades de valor (EV+)</div>';
+    valueBets.forEach(vb => {
+      h += '<div class="value-alert">';
+      h += '📈 <strong>' + (vb.resultado||'').toUpperCase() + '</strong> @ ' + vb.cuota + ' — EV <strong>+' + fmtNum(vb.ev_porcentaje,2) + '%</strong>';
+      h += '<div class="vsub">Prob. real ' + fmtNum(vb.probabilidad_real,1) + '% · Kelly 25%: $' + (vb.stake_kelly||0).toLocaleString('es-CL') + ' · Ganancia est. $' + (vb.ganancia_esperada||0).toLocaleString('es-CL') + '</div>';
+      h += '</div>';
+    });
+    h += '</div>';
+  }
+
+  // ═══ SUREBETS ═══
+  if (surebets.length > 0) {
+    h += '<div class="section">';
+    h += '<div class="section-title">💎 Surebets detectadas</div>';
+    surebets.forEach(sb => {
+      h += '<div class="surebet-alert">';
+      h += '💎 <strong>Surebet:</strong> Retorno <strong>+' + fmtNum(sb.retorno_porcentaje,2) + '%</strong>';
+      h += '<div class="ssub">Margen ' + fmtNum(sb.margen,4) + ' · $10.000 → $' + (10000+(sb.retorno_estimado||0)).toLocaleString('es-CL') + ' · Casas: ' + (sb.casas_usadas||[]).join(', ') + '</div>';
+      h += '</div>';
+    });
+    h += '</div>';
+  }
+
+  // ═══ KELLY STAKING ═══
+  if (valueBets.length > 0) {
+    h += '<div class="section">';
+    h += '<div class="section-title">💰 Kelly Staking (fracción 25%)</div>';
+    h += '<div class="kelly-wrap"><table class="kelly-table"><thead><tr>';
+    h += '<th>Resultado</th><th class="num">Cuota</th><th class="num">EV%</th><th class="num">Prob. Real</th><th class="num">Stake ($)</th><th class="num">Ganancia Est.</th>';
+    h += '</tr></thead><tbody>';
+    valueBets.forEach(vb => {
+      h += '<tr>';
+      h += '<td>' + (vb.resultado||'').toUpperCase() + '</td>';
+      h += '<td class="num">' + vb.cuota + '</td>';
+      h += '<td class="num" style="color:var(--cyan)">+' + fmtNum(vb.ev_porcentaje,2) + '%</td>';
+      h += '<td class="num">' + fmtNum(vb.probabilidad_real,1) + '%</td>';
+      h += '<td class="num stake">$' + (vb.stake_kelly||0).toLocaleString('es-CL') + '</td>';
+      h += '<td class="num">$' + (vb.ganancia_esperada||0).toLocaleString('es-CL') + '</td>';
+      h += '</tr>';
+    });
+    h += '</tbody></table></div></div>';
+  }
+
+  // ═══ ESTADIO + CLIMA ═══
+  const sc = p.estadio_clima;
+  if (sc && sc.estadio) {
+    h += '<div class="section">';
+    h += '<div class="section-title">🏟️ Estadio · Clima · Altura</div>';
+
+    h += '<div class="stadium-grid">';
+
+    // ── Columna izquierda: info del estadio ──
+    h += '<div class="stadium-info">';
+    h += '<div class="stadium-name">🏟️ ' + esc(sc.estadio) + '</div>';
+    h += '<div class="stadium-loc">📍 ' + esc(sc.ciudad) + ', ' + esc(sc.pais) + '</div>';
+    if (sc.capacidad) {
+      h += '<div class="stadium-cap">🪑 ' + Number(sc.capacidad).toLocaleString('es-CL') + ' espectadores</div>';
+    }
+    if (sc.altitud_m != null) {
+      const alt = Number(sc.altitud_m);
+      const isHigh = alt > 1000;
+      h += '<div class="altitude-badge' + (isHigh ? ' warn' : '') + '">';
+      h += (isHigh ? '⚠️ ' : '⛰️ ') + 'Altitud: ' + alt.toLocaleString('es-CL') + ' m';
+      if (isHigh) h += ' — afecta el rendimiento físico';
+      h += '</div>';
+    }
+    h += '</div>';
+
+    // ── Columna derecha: clima ──
+    h += '<div class="stadium-climate">';
+    if (sc.descripcion) {
+      h += '<div class="weather-desc">' + esc(sc.descripcion) + '</div>';
+    } else {
+      h += '<div class="weather-desc" style="color:var(--text-4)">Clima no disponible</div>';
+    }
+    h += '<div class="weather-grid">';
+
+    const wItems = [
+      {icon:'🌡️', val:sc.temp, unit:'°C', label:'Temperatura'},
+      {icon:'🥵', val:sc.sensacion, unit:'°C', label:'Sensación'},
+      {icon:'💧', val:sc.humedad, unit:'%', label:'Humedad'},
+      {icon:'💨', val:sc.viento, unit:' km/h', label:'Viento'},
+    ];
+
+    wItems.forEach(w => {
+      h += '<div class="weather-item">';
+      h += '<span class="wi-icon">' + w.icon + '</span>';
+      h += '<span class="wi-val">' + (w.val != null ? w.val + w.unit : '—') + '</span>';
+      h += '<span class="wi-label">' + w.label + '</span>';
+      h += '</div>';
+    });
+
+    h += '</div>';         // close weather-grid
+    h += '<div class="weather-note">Condiciones actuales &middot; Horario del partido: ' + fmtShort(date) + ' Santiago</div>';
+    h += '</div>';         // close stadium-climate
+    h += '</div>';         // close stadium-grid
+    h += '</div>';         // close section
+  } else {
+    h += '<div class="section">';
+    h += '<div class="section-title">🏟️ Estadio · Clima · Altura</div>';
+    h += '<div class="stadium-loading">Cargando datos del estadio...</div>';
+    h += '</div>';
+  }
+
+  // ═══ PLACEHOLDER: PLANTEL ═══
+  h += '<div class="placeholder-section">';
+  h += '<div class="ph-icon">👥</div>';
+  h += '<div class="ph-title">Plantel · Forma reciente</div>';
+  h += '<div class="ph-sub">Próximamente — convocados, lesiones, últimos 5 partidos</div>';
+  h += '</div>';
+
+  // ═══ PLACEHOLDER: H2H ═══
+  h += '<div class="placeholder-section">';
+  h += '<div class="ph-icon">📜</div>';
+  h += '<div class="ph-title">Head-to-head · Historial</div>';
+  h += '<div class="ph-sub">Próximamente — enfrentamientos previos entre ambos equipos</div>';
+  h += '</div>';
+
+  return h;
+}
+
+/* ═══════════ INIT ═══════════ */
+(async () => {
+  const main = $('#main');
+  const loading = $('#loading');
+  const footer = $('#footer');
+
+  try {
+    const data = await loadPartido();
+    if (!data.ok) {
+      if (loading) loading.remove();
+      main.innerHTML = '<div class="error-state"><p>⚠️ ' + esc(data.error || 'Error al cargar el partido') + '</p></div>';
+      if (footer) footer.style.display = '';
+      return;
+    }
+
+    const html = renderPage(data);
+    if (loading) loading.style.display = 'none';
+    main.innerHTML = html;
+    if (footer) footer.style.display = '';
+
+    // Update page title
+    const p = data.partido;
+    document.title = p.equipo_local + ' vs ' + p.equipo_visitante + ' — Mundial 2026';
+
+  } catch (e) {
+    if (loading) loading.remove();
+    main.innerHTML = '<div class="error-state"><p>🔌 Error de conexión: ' + esc(e.message) + '</p></div>';
+    if (footer) footer.style.display = '';
+  }
+})();
+</script>
+
+</body>
+</html>

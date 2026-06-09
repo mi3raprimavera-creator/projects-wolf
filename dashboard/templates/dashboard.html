@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0a0a0f">
+<title>Mundial 2026 — HUD Táctico</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════════════
+   MUNDIAL 2026 — HUD TÁCTICO · DARK MILITARY PRO
+   Grid 3-columnas · Paneles hexagonales · Neón
+   ═══════════════════════════════════════════════════════ */
+:root {
+  --bg:         #0a0a0f;
+  --bg-panel:   #0d0d1a;
+  --bg-surface: #111122;
+  --border:     #1c1c2e;
+  --cyan:       #00d4ff;
+  --cyan-dim:   rgba(0,212,255,.06);
+  --cyan-mid:   rgba(0,212,255,.14);
+  --green:      #00ff88;
+  --green-dim:  rgba(0,255,136,.06);
+  --green-mid:  rgba(0,255,136,.14);
+  --yellow:     #ffc400;
+  --red:        #ff4466;
+  --red-dim:    rgba(255,68,102,.08);
+  --white:      #f0f0f8;
+  --text-1:     #e0e0ec;
+  --text-2:     #9898b0;
+  --text-3:     #5c5c72;
+  --text-4:     #3c3c50;
+  --font:       'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono:  'JetBrains Mono', 'Cascadia Code', monospace;
+  --clip:       polygon(8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px), 0 8px);
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--font);
+  background:var(--bg);
+  color:var(--text-1);
+  min-height:100vh;min-height:100dvh;
+  font-size:13px;line-height:1.45;
+  -webkit-font-smoothing:antialiased;
+  position:relative;overflow-x:hidden;
+}
+
+/* ── DOT GRID BACKGROUND ── */
+body::before{
+  content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image: radial-gradient(rgba(0,212,255,.04) 0.8px, transparent 0.8px);
+  background-size: 24px 24px;
+}
+
+/* ── SCANLINE OVERLAY ── */
+body::after{
+  content:'';position:fixed;inset:0;z-index:9999;pointer-events:none;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0,0,0,.03) 2px,
+    rgba(0,0,0,.03) 4px
+  );
+  opacity:.4;
+}
+
+/* ═══════════ HEADER ═══════════ */
+#header{
+  position:fixed;top:0;left:0;right:0;z-index:1000;
+  background:rgba(10,10,15,.94);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border);
+  padding:0 12px;
+}
+.header-inner{
+  max-width:1600px;margin:0 auto;
+  display:flex;align-items:center;justify-content:space-between;
+  height:48px;gap:12px;padding:0 8px;
+}
+.header-title{
+  font-size:11px;font-weight:800;letter-spacing:2px;
+  color:var(--cyan);text-transform:uppercase;
+  font-family:var(--font-mono);
+  text-shadow:0 0 12px rgba(0,212,255,.3);
+}
+.header-links{display:flex;gap:8px;align-items:center}
+.header-links a{
+  color:var(--text-3);text-decoration:none;font-size:10px;
+  font-weight:600;padding:4px 10px;border-radius:4px;
+  transition:all .15s;letter-spacing:.4px;
+  border:1px solid transparent;
+}
+.header-links a:hover{color:var(--cyan);border-color:var(--border)}
+.header-links a.active{color:var(--cyan);border-color:rgba(0,212,255,.25);background:var(--cyan-dim)}
+.live-dot{
+  display:inline-block;width:7px;height:7px;border-radius:50%;
+  background:var(--green);margin-right:6px;
+  box-shadow:0 0 8px rgba(0,255,136,.6);
+  animation:liveDotPulse 1.5s ease-in-out infinite;
+}
+@keyframes liveDotPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.3;transform:scale(.7)}}
+
+/* ═══════════ MAIN GRID ═══════════ */
+#main{
+  padding:60px 12px 32px;
+  max-width:1600px;margin:0 auto;
+  position:relative;z-index:1;
+}
+.dashboard-grid{
+  display:grid;
+  grid-template-columns:280px 1fr 300px;
+  grid-template-rows:auto auto;
+  gap:10px;
+  grid-template-areas:
+    "stadiums bracket surebets"
+    "teams    performance topodds";
+}
+@media (max-width: 1199px){
+  .dashboard-grid{
+    grid-template-columns:1fr 1fr;
+    grid-template-areas:
+      "bracket bracket"
+      "stadiums surebets"
+      "teams topodds"
+      "performance performance";
+  }
+}
+@media (max-width: 767px){
+  #main{padding:56px 6px 24px}
+  .dashboard-grid{grid-template-columns:1fr;gap:8px}
+  .dashboard-grid > *{grid-area:unset!important}
+  .header-title{font-size:9px;letter-spacing:1px}
+}
+
+/* ═══════════ PANELS ═══════════ */
+.panel{
+  background:var(--bg-panel);
+  border:1px solid var(--border);
+  clip-path:var(--clip);
+  padding:14px 12px;
+  position:relative;
+  overflow:hidden;
+  transition:border-color .25s,box-shadow .25s;
+}
+.panel::before{
+  content:'';position:absolute;inset:0;
+  border:1px solid transparent;
+  clip-path:var(--clip);
+  transition:border-color .3s;
+  pointer-events:none;z-index:0;
+}
+.panel:hover{border-color:var(--cyan-mid);box-shadow:0 0 20px rgba(0,212,255,.06)}
+.panel:hover::before{border-color:rgba(0,212,255,.18)}
+.panel-title{
+  font-size:8px;text-transform:uppercase;letter-spacing:1.5px;
+  color:var(--cyan);font-weight:700;margin-bottom:10px;
+  padding-bottom:6px;border-bottom:1px solid rgba(0,212,255,.1);
+  display:flex;align-items:center;gap:6px;position:relative;z-index:1;
+}
+.panel-title .title-icon{font-size:12px}
+.panel-body{position:relative;z-index:1}
+
+/* ── Grid area assignments ── */
+.panel-stadiums{grid-area:stadiums}
+.panel-bracket{grid-area:bracket}
+.panel-surebets{grid-area:surebets}
+.panel-valuebets{grid-area:surebets;margin-top:0} /* stacked under surebets */
+.panel-teams{grid-area:teams}
+.panel-performance{grid-area:performance}
+.panel-topodds{grid-area:topodds}
+
+/* ═══════════ SVG CIRCUIT LINES ═══════════ */
+.circuit-svg{
+  position:absolute;inset:0;pointer-events:none;z-index:0;
+  overflow:visible;
+}
+.circuit-line{
+  fill:none;stroke:rgba(0,212,255,.12);
+  stroke-width:1;stroke-dasharray:8 4;
+  animation:circuitFlow 3s linear infinite;
+}
+.circuit-dot{
+  fill:var(--cyan);
+  filter:drop-shadow(0 0 4px rgba(0,212,255,.8));
+  animation:circuitDotTravel 3s linear infinite;
+}
+@keyframes circuitFlow{to{stroke-dashoffset:-24}}
+@keyframes circuitDotTravel{
+  0%{offset-distance:0%}
+  100%{offset-distance:100%}
+}
+.node-pulse{
+  fill:var(--cyan);
+  animation:nodePulse 2s ease-in-out infinite;
+}
+@keyframes nodePulse{0%,100%{r:3;opacity:.6}50%{r:5;opacity:1}}
+
+/* ═══════════ BRACKET GRUPOS ═══════════ */
+.bracket-grid{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:6px;
+}
+@media (max-width: 767px){.bracket-grid{grid-template-columns:repeat(2,1fr)}}
+.group-card{
+  background:var(--bg-surface);border:1px solid var(--border);
+  border-radius:6px;padding:6px 7px;cursor:pointer;
+  transition:border-color .2s,box-shadow .2s,transform .15s;
+  text-decoration:none;color:inherit;display:block;
+  opacity:0;transform:translateY(8px);
+  animation:bootIn .4s ease-out forwards;
+}
+.group-card:hover{border-color:var(--cyan);box-shadow:0 0 14px rgba(0,212,255,.1);transform:translateY(-1px)}
+.group-card:nth-child(1){animation-delay:0s}
+.group-card:nth-child(2){animation-delay:.03s}
+.group-card:nth-child(3){animation-delay:.06s}
+.group-card:nth-child(4){animation-delay:.09s}
+.group-card:nth-child(5){animation-delay:.12s}
+.group-card:nth-child(6){animation-delay:.15s}
+.group-card:nth-child(7){animation-delay:.18s}
+.group-card:nth-child(8){animation-delay:.21s}
+.group-card:nth-child(9){animation-delay:.24s}
+.group-card:nth-child(10){animation-delay:.27s}
+.group-card:nth-child(11){animation-delay:.30s}
+.group-card:nth-child(12){animation-delay:.33s}
+.group-card:nth-child(13){animation-delay:.36s}
+.group-card:nth-child(14){animation-delay:.39s}
+.group-card:nth-child(15){animation-delay:.42s}
+.group-card:nth-child(16){animation-delay:.45s}
+
+@keyframes bootIn{
+  from{opacity:0;transform:translateY(8px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+.group-label{
+  font-size:8px;font-weight:800;letter-spacing:1px;
+  color:var(--cyan);margin-bottom:4px;font-family:var(--font-mono);
+  border-bottom:1px solid rgba(0,212,255,.1);padding-bottom:3px;
+}
+.group-team{
+  display:flex;align-items:center;gap:4px;
+  font-size:10px;font-weight:600;color:var(--text-2);
+  padding:1.5px 0;
+}
+.group-team .gt-flag{font-size:12px;flex-shrink:0;display:inline-block;transform-origin:left center;animation:miniFlagWave 2s ease-in-out infinite}
+.group-team:nth-child(2) .gt-flag{animation-delay:0s}
+.group-team:nth-child(3) .gt-flag{animation-delay:.15s}
+.group-team:nth-child(4) .gt-flag{animation-delay:.3s}
+@keyframes miniFlagWave{
+  0%,100%{transform:rotate(0deg) skewX(0deg)}
+  25%{transform:rotate(1.5deg) skewX(-1.5deg)}
+  75%{transform:rotate(-1.5deg) skewX(1.5deg)}
+}
+.group-team .gt-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.group-team.eliminated{color:var(--text-4);text-decoration:line-through;opacity:.5}
+.group-team.qualified{color:var(--green)}
+
+/* ═══════════ STADIUM CARDS ═══════════ */
+.stadium-list{display:flex;flex-direction:column;gap:5px;max-height:440px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--border) transparent}
+.stadium-mini{
+  display:flex;align-items:center;gap:8px;
+  background:var(--bg-surface);border:1px solid var(--border);
+  border-radius:5px;padding:7px 8px;
+  transition:border-color .15s;
+}
+.stadium-mini:hover{border-color:var(--cyan-mid)}
+.stadium-mini .sm-flag{font-size:16px;flex-shrink:0}
+.stadium-mini .sm-info{flex:1;min-width:0}
+.stadium-mini .sm-name{font-size:10.5px;font-weight:700;color:var(--text-1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stadium-mini .sm-city{font-size:8.5px;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stadium-mini .sm-temp{font-size:14px;font-weight:700;color:var(--white);font-family:var(--font-mono);flex-shrink:0;text-align:right;min-width:40px}
+.stadium-mini .sm-alt-warn{
+  display:inline-block;padding:1px 5px;border-radius:6px;
+  font-size:7px;font-weight:700;background:var(--red-dim);
+  color:var(--red);margin-top:2px;
+}
+
+/* ═══════════ SUREBETS PANEL ═══════════ */
+.surebet-list{display:flex;flex-direction:column;gap:4px}
+.surebet-item{
+  background:var(--green-dim);border:1px solid rgba(0,255,136,.15);
+  border-radius:5px;padding:8px 9px;
+  text-decoration:none;color:inherit;display:block;
+  transition:border-color .15s,box-shadow .15s;
+}
+.surebet-item:hover{border-color:rgba(0,255,136,.3);box-shadow:0 0 12px rgba(0,255,136,.06)}
+.surebet-item .sb-teams{font-size:11px;font-weight:700;color:var(--text-1);margin-bottom:3px}
+.surebet-item .sb-meta{display:flex;justify-content:space-between;align-items:center}
+.surebet-item .sb-ret{font-size:15px;font-weight:800;color:var(--green);font-family:var(--font-mono)}
+.surebet-item .sb-casas{font-size:8px;color:var(--text-3);text-align:right;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ═══════════ VALUE BETS PANEL ═══════════ */
+.value-list{display:flex;flex-direction:column;gap:4px}
+.value-item{
+  background:var(--cyan-dim);border:1px solid rgba(0,212,255,.12);
+  border-radius:5px;padding:7px 9px;
+  text-decoration:none;color:inherit;display:block;
+  transition:border-color .15s;
+}
+.value-item:hover{border-color:rgba(0,212,255,.25)}
+.value-item .vb-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:2px}
+.value-item .vb-team{font-size:10.5px;font-weight:700;color:var(--text-1)}
+.value-item .vb-ev{font-size:13px;font-weight:800;color:var(--cyan);font-family:var(--font-mono)}
+.value-item .vb-sub{font-size:8px;color:var(--text-3)}
+.value-item .vb-sub span{color:var(--text-2)}
+
+/* ═══════════ TEAMS GRID ═══════════ */
+.teams-grid{
+  display:grid;grid-template-columns:repeat(6,1fr);gap:4px;
+  max-height:340px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--border) transparent
+}
+@media (max-width: 767px){.teams-grid{grid-template-columns:repeat(3,1fr)}}
+.team-chip{
+  background:var(--bg-surface);border:1px solid var(--border);
+  border-radius:4px;padding:5px 4px;text-align:center;cursor:pointer;
+  transition:border-color .15s,transform .1s;
+  text-decoration:none;color:inherit;display:flex;flex-direction:column;align-items:center;gap:2px;
+}
+.team-chip:hover{border-color:var(--cyan);transform:scale(1.04)}
+.team-chip .tc-flag{font-size:18px;line-height:1}
+.team-chip .tc-name{font-size:7.5px;font-weight:600;color:var(--text-2);line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+
+/* ═══════════ PERFORMANCE BARS ═══════════ */
+.perf-list{display:flex;flex-direction:column;gap:4px}
+.perf-row{display:flex;align-items:center;gap:6px}
+.perf-rank{width:18px;text-align:right;font-size:9px;font-weight:700;color:var(--text-3);font-family:var(--font-mono);flex-shrink:0}
+.perf-flag{font-size:12px;flex-shrink:0}
+.perf-name{width:90px;font-size:9.5px;font-weight:600;color:var(--text-2);flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.perf-track{flex:1;height:16px;background:#1a1a28;border-radius:4px;overflow:hidden;border:1px solid var(--border)}
+.perf-bar{
+  height:100%;border-radius:3px;display:flex;align-items:center;
+  padding-left:6px;font-size:8.5px;font-weight:700;color:#fff;
+  font-family:var(--font-mono);transition:width .6s ease;
+  min-width:fit-content;
+}
+.perf-pct{width:40px;text-align:right;font-size:10px;font-weight:700;color:var(--text-1);font-family:var(--font-mono);flex-shrink:0}
+
+/* ═══════════ TOP ODDS ═══════════ */
+.odds-mini-list{display:flex;flex-direction:column;gap:4px}
+.odds-mini{
+  display:flex;align-items:center;gap:6px;
+  background:var(--bg-surface);border:1px solid var(--border);
+  border-radius:4px;padding:6px 8px;
+  text-decoration:none;color:inherit;
+  transition:border-color .15s;
+}
+.odds-mini:hover{border-color:var(--cyan-mid)}
+.odds-mini .om-teams{flex:1;min-width:0;font-size:9.5px;font-weight:600;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.odds-mini .om-odds{font-size:12px;font-weight:700;color:var(--green);font-family:var(--font-mono);flex-shrink:0}
+
+/* ═══════════ LOADING / EMPTY ═══════════ */
+.loading-state{text-align:center;padding:20px;color:var(--text-4);font-size:10px}
+.spinner-small{
+  display:inline-block;width:16px;height:16px;
+  border:1.5px solid var(--border);border-top-color:var(--cyan);
+  border-radius:50%;animation:spin .6s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.empty-state{text-align:center;padding:14px;color:var(--text-4);font-size:9.5px}
+
+/* ═══════════ MOBILE TABS ═══════════ */
+@media (max-width: 767px){
+  .mobile-tabs{display:flex;gap:4px;overflow-x:auto;padding:4px 0 8px;scrollbar-width:none}
+  .mobile-tabs::-webkit-scrollbar{display:none}
+  .tab-btn{
+    flex-shrink:0;padding:6px 12px;border-radius:14px;
+    border:1px solid var(--border);background:var(--bg-surface);
+    color:var(--text-3);font-size:9.5px;font-weight:700;
+    font-family:var(--font);cursor:pointer;transition:all .15s;
+    text-transform:uppercase;letter-spacing:.5px;
+  }
+  .tab-btn.active{background:var(--cyan-dim);border-color:var(--cyan);color:var(--cyan)}
+  .dashboard-grid > .panel{display:none}
+  .dashboard-grid > .panel.active{display:block}
+  .panel-bracket{display:block!important} /* bracket always visible */
+}
+@media (min-width: 768px){.mobile-tabs{display:none}}
+
+/* ═══════════ FOOTER ═══════════ */
+.footer{
+  padding:16px 12px 24px;text-align:center;
+  border-top:1px solid var(--border);
+  max-width:1600px;margin:0 auto;position:relative;z-index:1;
+  font-size:9px;color:var(--text-3);
+}
+.footer a{color:var(--cyan);text-decoration:none}
+
+/* ═══════════ STACKED PANELS (DERECHA) ═══════════ */
+.panel-surebets-stack{display:flex;flex-direction:column;gap:10px;grid-area:surebets}
+.panel-surebets-stack > .panel{margin:0}
+</style>
+</head>
+<body>
+
+<!-- ═══════ HEADER ═══════ -->
+<header id="header">
+  <div class="header-inner">
+    <div class="header-title">⚽ MUNDIAL 2026 — SISTEMA DE ANÁLISIS TÁCTICO</div>
+    <div class="header-links">
+      <a href="/">← Partidos</a>
+      <a href="/dashboard" class="active">Dashboard</a>
+    </div>
+  </div>
+</header>
+
+<!-- ═══════ MOBILE TABS ═══════ -->
+<nav class="mobile-tabs" id="mobileTabs">
+  <button class="tab-btn active" data-panel="panel-bracket">Bracket</button>
+  <button class="tab-btn" data-panel="panel-surebets-stack">Surebets</button>
+  <button class="tab-btn" data-panel="panel-stadiums">Estadios</button>
+  <button class="tab-btn" data-panel="panel-teams">Equipos</button>
+  <button class="tab-btn" data-panel="panel-performance">Rendimiento</button>
+</nav>
+
+<!-- ═══════ MAIN GRID ═══════ -->
+<main id="main">
+  <div class="dashboard-grid" id="dashboardGrid">
+
+    <!-- ── ESTADIOS (izq arriba) ── -->
+    <div class="panel panel-stadiums" id="panelStadiums">
+      <div class="panel-title"><span class="title-icon">🏟️</span> Estadios · Clima · Altura</div>
+      <div class="panel-body stadium-list" id="stadiumList">
+        <div class="loading-state"><div class="spinner-small"></div> Cargando estadios…</div>
+      </div>
+    </div>
+
+    <!-- ── BRACKET GRUPOS (centro) ── -->
+    <div class="panel panel-bracket" id="panelBracket">
+      <div class="panel-title"><span class="title-icon">🏆</span> Grupos Mundial · Fase Inicial</div>
+      <div class="panel-body bracket-grid" id="bracketGrid">
+        <div class="loading-state"><div class="spinner-small"></div> Cargando grupos…</div>
+      </div>
+    </div>
+
+    <!-- ── SUREBETS + VALUE BETS (derecha) ── -->
+    <div class="panel-surebets-stack" id="panelSurebetsStack">
+      <div class="panel" id="panelSurebets">
+        <div class="panel-title"><span class="title-icon">💎</span> Surebets Activos</div>
+        <div class="panel-body surebet-list" id="surebetList">
+          <div class="loading-state"><div class="spinner-small"></div> Buscando surebets…</div>
+        </div>
+      </div>
+      <div class="panel" id="panelValueBets">
+        <div class="panel-title"><span class="title-icon">📈</span> Value Bets EV+</div>
+        <div class="panel-body value-list" id="valueList">
+          <div class="loading-state"><div class="spinner-small"></div> Calculando EV…</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── EQUIPOS (izq abajo) ── -->
+    <div class="panel panel-teams" id="panelTeams">
+      <div class="panel-title"><span class="title-icon">👥</span> Equipos · 48 Selecciones</div>
+      <div class="panel-body teams-grid" id="teamsGrid">
+        <div class="loading-state"><div class="spinner-small"></div> Cargando equipos…</div>
+      </div>
+    </div>
+
+    <!-- ── RENDIMIENTO (abajo centro) ── -->
+    <div class="panel panel-performance" id="panelPerformance">
+      <div class="panel-title"><span class="title-icon">📊</span> Rendimiento · Top Favoritos</div>
+      <div class="panel-body perf-list" id="perfList">
+        <div class="loading-state"><div class="spinner-small"></div> Calculando rendimiento…</div>
+      </div>
+    </div>
+
+    <!-- ── TOP CUOTAS (abajo derecha) ── -->
+    <div class="panel panel-topodds" id="panelTopOdds">
+      <div class="panel-title"><span class="title-icon">🏷️</span> Top Cuotas Ahora</div>
+      <div class="panel-body odds-mini-list" id="oddsList">
+        <div class="loading-state"><div class="spinner-small"></div> Cargando cuotas…</div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<footer class="footer">
+  🔞 +18 · Juego responsable · Sitio informativo — no ejecuta apuestas ·
+  <a href="https://www.senda.gob.cl" target="_blank" rel="noopener">senda.gob.cl</a>
+</footer>
+
+<!-- ═══════ SVG CIRCUIT LINES ═══════ -->
+<svg style="position:fixed;inset:0;pointer-events:none;z-index:0;width:100%;height:100%" id="circuitSvg">
+  <defs>
+    <filter id="glowLine">
+      <feGaussianBlur stdDeviation="2" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+</svg>
+
+<script>
+/* ════════════════════════════════════════════════════
+   DASHBOARD TÁCTICO — CLIENT ENGINE
+   ════════════════════════════════════════════════════ */
+const $  = (s,c) => (c||document).querySelector(s);
+const $$ = (s,c) => [...(c||document).querySelectorAll(s)];
+
+/* ── COUNTRY → FLAG EMOJI ── */
+const COUNTRY_FLAGS = {
+  "afganistán":"🇦🇫","albania":"🇦🇱","alemania":"🇩🇪","andorra":"🇦🇩","angola":"🇦🇴",
+  "arabia saudita":"🇸🇦","arabia saudí":"🇸🇦","argelia":"🇩🇿","argentina":"🇦🇷",
+  "armenia":"🇦🇲","australia":"🇦🇺","austria":"🇦🇹","azerbaiyán":"🇦🇿",
+  "bélgica":"🇧🇪","belice":"🇧🇿","bolivia":"🇧🇴","bosnia":"🇧🇦","brasil":"🇧🇷",
+  "bulgaria":"🇧🇬","camerún":"🇨🇲","canadá":"🇨🇦","canada":"🇨🇦","catar":"🇶🇦",
+  "chile":"🇨🇱","china":"🇨🇳","colombia":"🇨🇴","corea del sur":"🇰🇷",
+  "costa rica":"🇨🇷","croacia":"🇭🇷","cuba":"🇨🇺","dinamarca":"🇩🇰","ecuador":"🇪🇨",
+  "egipto":"🇪🇬","el salvador":"🇸🇻","emiratos árabes":"🇦🇪","eslovaquia":"🇸🇰",
+  "eslovenia":"🇸🇮","españa":"🇪🇸","estados unidos":"🇺🇸","eeuu":"🇺🇸","usa":"🇺🇸",
+  "francia":"🇫🇷","gales":"🏴","georgia":"🇬🇪","ghana":"🇬🇭","grecia":"🇬🇷",
+  "guatemala":"🇬🇹","honduras":"🇭🇳","hungría":"🇭🇺","india":"🇮🇳","inglaterra":"🏴",
+  "irán":"🇮🇷","iran":"🇮🇷","irak":"🇮🇶","irlanda":"🇮🇪","islandia":"🇮🇸",
+  "israel":"🇮🇱","italia":"🇮🇹","jamaica":"🇯🇲","japón":"🇯🇵","japon":"🇯🇵",
+  "marruecos":"🇲🇦","méxico":"🇲🇽","mexico":"🇲🇽","nigeria":"🇳🇬","noruega":"🇳🇴",
+  "nueva zelanda":"🇳🇿","países bajos":"🇳🇱","paises bajos":"🇳🇱","holanda":"🇳🇱",
+  "panamá":"🇵🇦","panama":"🇵🇦","paraguay":"🇵🇾","perú":"🇵🇪","peru":"🇵🇪",
+  "polonia":"🇵🇱","portugal":"🇵🇹","reino unido":"🇬🇧","república checa":"🇨🇿",
+  "rumania":"🇷🇴","rusia":"🇷🇺","senegal":"🇸🇳","serbia":"🇷🇸","sudáfrica":"🇿🇦",
+  "suecia":"🇸🇪","suiza":"🇨🇭","túnez":"🇹🇳","turquía":"🇹🇷","ucrania":"🇺🇦",
+  "uruguay":"🇺🇾","venezuela":"🇻🇪",
+  "algeria":"🇩🇿","bosnia & herzegovina":"🇧🇦","bosnia and herzegovina":"🇧🇦",
+  "cape verde":"🇨🇻","congo dr":"🇨🇩","côte d'ivoire":"🇨🇮","cote d'ivoire":"🇨🇮",
+  "curaçao":"🇨🇼","curacao":"🇨🇼","czech republic":"🇨🇿","czechia":"🇨🇿",
+  "dr congo":"🇨🇩","ivory coast":"🇨🇮","jordan":"🇯🇴","korea republic":"🇰🇷",
+  "new zealand":"🇳🇿","norway":"🇳🇴","saudi arabia":"🇸🇦",
+  "scotland":"🏴","south korea":"🇰🇷","tunisia":"🇹🇳","uzbekistan":"🇺🇿",
+};
+
+const COUNTRY_TO_FLAG_QUICK = {
+  "Mexico":"🇲🇽","Netherlands":"🇳🇱","Senegal":"🇸🇳",
+  "Canada":"🇨🇦","Denmark":"🇩🇰","Iran":"🇮🇷",
+  "USA":"🇺🇸","Germany":"🇩🇪","Japan":"🇯🇵",
+  "Argentina":"🇦🇷","Portugal":"🇵🇹","Morocco":"🇲🇦",
+  "Brazil":"🇧🇷","Croatia":"🇭🇷","South Korea":"🇰🇷",
+  "England":"🏴","Uruguay":"🇺🇾","Nigeria":"🇳🇬",
+  "France":"🇫🇷","Colombia":"🇨🇴","Saudi Arabia":"🇸🇦",
+  "Spain":"🇪🇸","Ecuador":"🇪🇨","Australia":"🇦🇺",
+  "Italy":"🇮🇹","Chile":"🇨🇱","Egypt":"🇪🇬",
+  "Belgium":"🇧🇪","Switzerland":"🇨🇭","Tunisia":"🇹🇳",
+  "Austria":"🇦🇹","Serbia":"🇷🇸","Cameroon":"🇨🇲",
+  "Scotland":"🏴","Poland":"🇵🇱","Algeria":"🇩🇿",
+  "Sweden":"🇸🇪","Peru":"🇵🇪","Ivory Coast":"🇨🇮",
+  "Turkey":"🇹🇷","Ukraine":"🇺🇦","Costa Rica":"🇨🇷",
+  "Hungary":"🇭🇺","Paraguay":"🇵🇾","New Zealand":"🇳🇿",
+  "Norway":"🇳🇴","Greece":"🇬🇷","DR Congo":"🇨🇩",
+};
+
+function flagFor(name) {
+  if (!name) return '🏳️';
+  if (COUNTRY_TO_FLAG_QUICK[name]) return COUNTRY_TO_FLAG_QUICK[name];
+  const low = name.toLowerCase().trim();
+  if (COUNTRY_FLAGS[low]) return COUNTRY_FLAGS[low];
+  const flat = low.normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  for (const [k, v] of Object.entries(COUNTRY_FLAGS)) {
+    if (k.normalize('NFD').replace(/[\u0300-\u036f]/g,'') === flat) return v;
+  }
+  for (const [k, v] of Object.entries(COUNTRY_FLAGS)) {
+    if (low.includes(k) || k.includes(low)) return v;
+  }
+  return '🏳️';
+}
+
+/* ── HELPERS ── */
+function esc(s) {
+  if (!s) return '—';
+  const d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
+}
+function slugify(team) {
+  if (!team) return '';
+  return team.toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+function fmtNum(v, dec) {
+  if (v == null || v === 0) return '—';
+  return Number(v).toFixed(dec ?? 1);
+}
+function fmtOdds(v) {
+  if (v == null || v === 0) return '—';
+  return String(v);
+}
+
+/* ═══════════ DATA FETCHING ═══════════ */
+async function fetchDashboard() {
+  const resp = await fetch('/api/dashboard');
+  return resp.json();
+}
+async function fetchMatchesDay() {
+  const resp = await fetch('/api/mundial/hoy');
+  return resp.json();
+}
+
+/* ═══════════ RENDER: BRACKET ═══════════ */
+function renderBracket(bracket) {
+  const grid = $('#bracketGrid');
+  let h = '';
+  bracket.forEach(g => {
+    h += '<div class="group-card" data-grupo="' + g.grupo + '">';
+    h += '<div class="group-label">GRUPO ' + g.grupo + '</div>';
+    g.equipos.forEach(eq => {
+      const slug = slugify(eq);
+      h += '<div class="group-team" onclick="event.stopPropagation();window.location=\'/partido/' + slug + '-vs-\'">';
+      h += '<span class="gt-flag">' + flagFor(eq) + '</span>';
+      h += '<span class="gt-name">' + esc(eq) + '</span>';
+      h += '</div>';
+    });
+    h += '</div>';
+  });
+  grid.innerHTML = h;
+}
+
+/* ═══════════ RENDER: STADIUMS ═══════════ */
+function renderStadiums(stadiums) {
+  const list = $('#stadiumList');
+  let h = '';
+  stadiums.forEach(s => {
+    const alt = s.altitud_m;
+    const temp = s.clima && s.clima.temp != null ? Math.round(s.clima.temp) + '°C' : '—';
+    const warn = alt > 1000 ? '<span class="sm-alt-warn">⚠ ' + alt + 'm</span>' : '';
+    h += '<div class="stadium-mini">';
+    h += '<span class="sm-flag">🏟️</span>';
+    h += '<div class="sm-info">';
+    h += '<div class="sm-name">' + esc(s.nombre) + '</div>';
+    h += '<div class="sm-city">' + esc(s.ciudad) + ', ' + esc(s.pais) + warn + '</div>';
+    h += '</div>';
+    h += '<span class="sm-temp">' + temp + '</span>';
+    h += '</div>';
+  });
+  list.innerHTML = h;
+}
+
+/* ═══════════ RENDER: SUREBETS ═══════════ */
+function renderSurebets(partidos) {
+  const list = $('#surebetList');
+  const allSurebets = [];
+  partidos.forEach(p => {
+    (p.surebets || []).forEach(sb => {
+      allSurebets.push({partido:p, surebet:sb});
+    });
+  });
+  allSurebets.sort((a,b) => (b.surebet.retorno_porcentaje||0) - (a.surebet.retorno_porcentaje||0));
+
+  if (!allSurebets.length) {
+    list.innerHTML = '<div class="empty-state">No se detectaron surebets ahora</div>';
+    return;
+  }
+  let h = '';
+  allSurebets.slice(0,8).forEach(item => {
+    const p = item.partido;
+    const sb = item.surebet;
+    const slug = slugify(p.equipo_local) + '-vs-' + slugify(p.equipo_visitante);
+    h += '<a href="/partido/' + slug + '" class="surebet-item">';
+    h += '<div class="sb-teams">' + flagFor(p.equipo_local) + ' ' + esc(p.equipo_local) + ' vs ' + esc(p.equipo_visitante) + ' ' + flagFor(p.equipo_visitante) + '</div>';
+    h += '<div class="sb-meta">';
+    h += '<span class="sb-ret">💎 +' + fmtNum(sb.retorno_porcentaje,2) + '%</span>';
+    h += '<span class="sb-casas">' + esc((sb.casas_usadas||[]).join(', ') || '—') + '</span>';
+    h += '</div>';
+    h += '</a>';
+  });
+  list.innerHTML = h;
+}
+
+/* ═══════════ RENDER: VALUE BETS ═══════════ */
+function renderValueBets(partidos) {
+  const list = $('#valueList');
+  const allVB = [];
+  partidos.forEach(p => {
+    (p.value_bets || []).forEach(vb => {
+      allVB.push({partido:p, vb:vb});
+    });
+  });
+  allVB.sort((a,b) => (b.vb.ev_porcentaje||0) - (a.vb.ev_porcentaje||0));
+
+  if (!allVB.length) {
+    list.innerHTML = '<div class="empty-state">No hay oportunidades EV+ ahora</div>';
+    return;
+  }
+  let h = '';
+  allVB.slice(0,5).forEach(item => {
+    const p = item.partido;
+    const vb = item.vb;
+    const slug = slugify(p.equipo_local) + '-vs-' + slugify(p.equipo_visitante);
+    h += '<a href="/partido/' + slug + '" class="value-item">';
+    h += '<div class="vb-header">';
+    h += '<span class="vb-team">' + esc(vb.resultado || '—') + ' @ ' + vb.cuota + '</span>';
+    h += '<span class="vb-ev">+' + fmtNum(vb.ev_porcentaje,2) + '%</span>';
+    h += '</div>';
+    h += '<div class="vb-sub">' + esc(p.equipo_local) + ' vs ' + esc(p.equipo_visitante) + ' · <span>' + esc(vb.casa || '—') + '</span></div>';
+    h += '</a>';
+  });
+  list.innerHTML = h;
+}
+
+/* ═══════════ RENDER: TEAMS GRID ═══════════ */
+function renderTeams(bracket) {
+  const grid = $('#teamsGrid');
+  const seen = new Set();
+  const teams = [];
+  bracket.forEach(g => {
+    g.equipos.forEach(eq => {
+      if (!seen.has(eq)) { seen.add(eq); teams.push(eq); }
+    });
+  });
+  teams.sort();
+  let h = '';
+  teams.forEach(t => {
+    const slug = slugify(t);
+    h += '<a href="/partido/' + slug + '-vs-" class="team-chip">';
+    h += '<span class="tc-flag">' + flagFor(t) + '</span>';
+    h += '<span class="tc-name">' + esc(t) + '</span>';
+    h += '</a>';
+  });
+  grid.innerHTML = h;
+}
+
+/* ═══════════ RENDER: PERFORMANCE ═══════════ */
+function renderPerformance(partidos, continenteMap, continenteColors, continenteNames) {
+  const list = $('#perfList');
+  // Calcula probabilidad promedio de ganar de cuotas
+  const teamProbs = {};
+  partidos.forEach(p => {
+    const probs = p.probabilidades_no_vig || {};
+    [p.equipo_local, p.equipo_visitante].forEach(t => {
+      if (!t) return;
+      if (!teamProbs[t]) teamProbs[t] = {total:0,count:0};
+      const prob = t === p.equipo_local ? (probs.local || 0) : (probs.visitante || 0);
+      teamProbs[t].total += prob;
+      teamProbs[t].count += 1;
+    });
+  });
+  const ranked = Object.entries(teamProbs)
+    .map(([name,data]) => ({name, avg:data.total/data.count}))
+    .sort((a,b) => b.avg - a.avg)
+    .slice(0,10);
+
+  if (!ranked.length) {
+    list.innerHTML = '<div class="empty-state">Sin datos de rendimiento disponibles</div>';
+    return;
+  }
+
+  const max = ranked[0].avg;
+  let h = '';
+  ranked.forEach((t,i) => {
+    const pct = Math.round(t.avg);
+    const continent = continenteMap[t.name] || 'europe';
+    const color = continenteColors[continent] || '#00d4ff';
+    h += '<div class="perf-row">';
+    h += '<span class="perf-rank">' + (i+1) + '</span>';
+    h += '<span class="perf-flag">' + flagFor(t.name) + '</span>';
+    h += '<span class="perf-name">' + esc(t.name) + '</span>';
+    h += '<div class="perf-track"><div class="perf-bar" style="width:' + (max>0?(t.avg/max*100):0) + '%;background:linear-gradient(90deg,' + color + '88,' + color + ')">' + (pct>30?pct+'%':'') + '</div></div>';
+    h += '<span class="perf-pct">' + pct + '%</span>';
+    h += '</div>';
+  });
+  list.innerHTML = h;
+}
+
+/* ═══════════ RENDER: TOP ODDS ═══════════ */
+function renderTopOdds(partidos) {
+  const list = $('#oddsList');
+  // Mejor cuota por partido (la más alta de las 3)
+  const odds = [];
+  partidos.forEach(p => {
+    const mc = p.mejor_cuota || {};
+    const best = Math.max(mc.local?.valor||0, mc.empate?.valor||0, mc.visitante?.valor||0);
+    if (best > 0) odds.push({partido:p, best});
+  });
+  odds.sort((a,b) => b.best - a.best);
+
+  if (!odds.length) {
+    list.innerHTML = '<div class="empty-state">Sin cuotas disponibles</div>';
+    return;
+  }
+  let h = '';
+  odds.slice(0,8).forEach(o => {
+    const p = o.partido;
+    const slug = slugify(p.equipo_local) + '-vs-' + slugify(p.equipo_visitante);
+    h += '<a href="/partido/' + slug + '" class="odds-mini">';
+    h += '<span class="om-teams">' + flagFor(p.equipo_local) + ' ' + esc(p.equipo_local) + ' vs ' + esc(p.equipo_visitante) + ' ' + flagFor(p.equipo_visitante) + '</span>';
+    h += '<span class="om-odds">' + o.best + '</span>';
+    h += '</a>';
+  });
+  list.innerHTML = h;
+}
+
+/* ═══════════ CIRCUIT LINES ═══════════ */
+function drawCircuitLines() {
+  const svg = $('#circuitSvg');
+  const bracket = $('#panelBracket');
+  const stadiums = $('#panelStadiums');
+  const surebets = $('#panelSurebetsStack');
+  const teams = $('#panelTeams');
+  const performance = $('#panelPerformance');
+  const topOdds = $('#panelTopOdds');
+
+  if (!bracket) return;
+
+  const br = bracket.getBoundingClientRect();
+  const cx = br.left + br.width/2;
+  const cy = br.top + br.height/2;
+
+  const panels = [
+    {el:stadiums, side:'left', top:true},
+    {el:surebets, side:'right', top:true},
+    {el:teams, side:'left', top:false},
+    {el:performance, side:'center', top:false},
+    {el:topOdds, side:'right', top:false},
+  ];
+
+  let svgInner = '';
+  panels.forEach(({el,side}) => {
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    let tx, ty;
+    if (side === 'left') { tx = r.right; ty = r.top + r.height/2; }
+    else if (side === 'right') { tx = r.left; ty = r.top + r.height/2; }
+    else { tx = r.left + r.width/2; ty = r.top; }
+
+    svgInner += '<line x1="' + cx + '" y1="' + cy + '" x2="' + tx + '" y2="' + ty + '" class="circuit-line" filter="url(#glowLine)"/>';
+    svgInner += '<circle cx="' + tx + '" cy="' + ty + '" r="3" class="node-pulse"/>';
+  });
+  // Node at bracket center
+  svgInner += '<circle cx="' + cx + '" cy="' + cy + '" r="4" class="node-pulse" style="animation-delay:.5s"/>';
+
+  svg.innerHTML = '<defs><filter id="glowLine"><feGaussianBlur stdDeviation="2" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>' + svgInner;
+}
+
+/* ═══════════ MOBILE TABS ═══════════ */
+function initMobileTabs() {
+  const tabs = $$('.tab-btn');
+  tabs.forEach(btn => {
+    btn.addEventListener('click', () => {
+      tabs.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const panelId = btn.dataset.panel;
+      $$('.dashboard-grid > .panel, .dashboard-grid > .panel-surebets-stack').forEach(p => {
+        p.classList.remove('active');
+      });
+      const panel = document.getElementById(panelId);
+      if (panel) panel.classList.add('active');
+      // Always show bracket
+      $('#panelBracket').classList.add('active');
+    });
+  });
+}
+
+/* ═══════════ INIT ═══════════ */
+(async () => {
+  try {
+    const [dashData, matchData] = await Promise.all([
+      fetchDashboard(),
+      fetchMatchesDay(),
+    ]);
+
+    if (dashData.ok) {
+      renderBracket(dashData.bracket);
+      renderStadiums(dashData.stadiums);
+      renderTeams(dashData.bracket);
+    }
+
+    if (matchData.ok && matchData.partidos) {
+      renderSurebets(matchData.partidos);
+      renderValueBets(matchData.partidos);
+      renderTopOdds(matchData.partidos);
+      if (dashData.ok) {
+        renderPerformance(matchData.partidos, dashData.continente_map, dashData.continente_colors, dashData.continente_names);
+      }
+    }
+  } catch(e) {
+    console.error('Dashboard load error:', e);
+  }
+
+  initMobileTabs();
+
+  // Redraw circuit lines on resize
+  let resizeTimer;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(drawCircuitLines, 200);
+  });
+  setTimeout(drawCircuitLines, 600);
+})();
+</script>
+
+</body>
+</html>

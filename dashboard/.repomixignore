@@ -1,0 +1,15 @@
+# OPSEC: Evitar fuga de credenciales y variables de entorno
+.env
+*.pem
+*.key
+credentials.json
+config/secrets.yaml
+
+# Optimización de Contexto (Evitar token bloat)
+.git/
+.venv/
+node_modules/
+__pycache__/
+*.log
+*.sqlite3
+*.db
