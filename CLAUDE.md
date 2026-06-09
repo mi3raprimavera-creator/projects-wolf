@@ -53,19 +53,16 @@ Sistema multi-agente de inversión deportiva. Detecta surebets (arbitraje), valu
 ## API Keys — estado actual
 
 ### TheOddsAPI (key activa — 500 créditos)
-- Archivo: `/root/flifli/dashboard/.env`
-- `ODDS_API_KEY_PRIMARY=7855d68bf03dd0abbb32bc0c9a201839`
+- `.env` → `ODDS_API_KEY_PRIMARY`
 - El dashboard usa SOLO esta key. Caché de 30 min para conservar créditos.
-- Las otras 3 keys en `/root/legacy_bots/Surebet/.env` NO se usan en el dashboard.
+- Las otras 3 keys en `.env` NO se usan en el dashboard.
 
 ### Groq (análisis IA de apuestas)
-- Archivo: `/root/legacy_bots/.env`
-- `GROQ_API_KEY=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`
-- Usado en: `analista_ia.py` (llama-3.3-70b), `auditor_ia.py` (llama-3.1-8b-instant), Matched_Betting
+- `.env` → `GROQ_API_KEY`
+- Usado en: `content_agent.py` (llama-3.3-70b)
 
 ### Hermes Orquestador (DeepSeek)
-- Archivo: `/root/.hermes/.env`
-- `DEEPSEEK_API_KEY=sk-24d1396ee7644f70a8983479ffe22b0d`
+- `.env` → `DEEPSEEK_API_KEY`
 - Config: `/root/.hermes/config.yaml` → `model: deepseek-chat`
 - Verificar: `hermes config show | grep Model`
 

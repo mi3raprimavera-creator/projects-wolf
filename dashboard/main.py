@@ -39,7 +39,7 @@ from engine.match_data_agent import get_stadium_weather
 
 _key = os.getenv("ODDS_API_KEY_PRIMARY")
 if _key:
-    print(f"API key activa: {_key[:8]}...")
+    print("API key activa: ODDS_API_KEY_PRIMARY")
 else:
     print("ADVERTENCIA: ODDS_API_KEY_PRIMARY no configurada — modo demo")
 
